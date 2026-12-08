@@ -1,0 +1,8 @@
+{
+  "started_at": "2026-12-08T02:13:04.233328+00:00",
+  "status": "failed",
+  "error": "ValueError: Classification metrics can't handle a mix of binary and unknown targets",
+  "seconds": 39.136,
+  "peak_tree_rss_mib": 1827.66,
+  "sample_interval_ms": 50
+}

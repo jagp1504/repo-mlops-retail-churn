@@ -1,0 +1,9 @@
+FROM mlops-retail-churn:spark-poc
+COPY requirements-training.txt ./
+RUN pip install --no-cache-dir -r requirements-training.txt
+COPY requirements-tracking.txt ./
+RUN pip install --no-cache-dir -r requirements-tracking.txt
+COPY src/ ./src/
+COPY configs/ ./configs/
+COPY tools/start_tracking.py ./tools/start_tracking.py
+ENTRYPOINT ["python", "-m", "retail_churn.training.train"]

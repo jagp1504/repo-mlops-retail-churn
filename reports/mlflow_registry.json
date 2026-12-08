@@ -1,0 +1,19 @@
+{
+  "experiment_id": "1",
+  "runs": {
+    "baseline_0": "7dfa7f1180c242b29125cabf76a5bded",
+    "lr_0": "3f5bacbaa3c64699a417474f1684b4cf",
+    "lr_1": "c5bea5fcf9cf4372a9fb52ceb1a0bd99",
+    "rf_0": "593aa23758384f6f810b27cdc619632f",
+    "rf_1": "8503653b20454ea1a7114b626614a6b4",
+    "gbt_0": "e089640562a74d9a8197903de95d096a",
+    "gbt_1": "9b4b5da494f94895b88421baaa3631e1"
+  },
+  "selected_run_id": "8503653b20454ea1a7114b626614a6b4",
+  "model_name": "retail-churn",
+  "model_version": "1",
+  "alias": "champion",
+  "winner": "rf_1",
+  "artifact_roundtrip_verified": true,
+  "artifact_uri": "mlflow-artifacts:/1/8503653b20454ea1a7114b626614a6b4/artifacts"
+}

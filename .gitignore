@@ -16,6 +16,7 @@ dist/
 
 # Notes privees et documents du cours : ne pas publier
 CODEX-HANDOFF.md
+NEXT-PROMPT.md
 enonce/
 dossier/dossier.html
 dossier/dossier_combine.html
@@ -29,3 +30,6 @@ reports/step_b_test_first.txt
 reports/*_run.log
 reports/notebook_preview*.png
 .ipynb_checkpoints/
+reports/step_c_pytest.xml
+reports/*test_receipt*.json
+reports/*pytest*.xml

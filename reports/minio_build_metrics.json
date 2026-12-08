@@ -1,0 +1,7 @@
+{
+  "source": "https://github.com/minio/minio",
+  "commit": "7aac2a2c5b7c882e68c1ce017d8256be2feea27f",
+  "archive_sha256": "71794c2df26aad0cc99e8421c58b7aa2dd55969f979b0e7d1e931042e9fabcd6",
+  "go_version": "1.24.8",
+  "reason": "Official prebuilt images unavailable; build pinned upstream source."
+}

@@ -1,0 +1,28 @@
+{
+  "started_at": "2026-12-08T02:18:55.612492+00:00",
+  "status": "ok",
+  "name": "rf_1",
+  "family": "rf",
+  "validation": {
+    "rows": 8643,
+    "positives": 5389,
+    "pr_auc": 0.8456243422241179,
+    "roc_auc": 0.7972837975055151,
+    "precision": 0.7766672410821989,
+    "recall": 0.8363332714789385,
+    "f1": 0.8053967119370979,
+    "confusion_matrix": [
+      [
+        1958,
+        1296
+      ],
+      [
+        882,
+        4507
+      ]
+    ]
+  },
+  "seconds": 11.757,
+  "peak_tree_rss_mib": 2020.54,
+  "sample_interval_ms": 50
+}

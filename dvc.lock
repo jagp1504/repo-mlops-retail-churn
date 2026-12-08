@@ -1,0 +1,269 @@
+schema: '2.0'
+stages:
+  download:
+    cmd: python tools/run_stage.py download
+    deps:
+    - path: src/retail_churn/ingestion/download.py
+      hash: md5
+      md5: 6082011714631ab919401611a365d3ec
+      size: 3121
+    - path: src/retail_churn/poc.py
+      hash: md5
+      md5: eb318b279d2bf912b5b71a8a314bc71f
+      size: 2833
+    - path: tools/run_stage.py
+      hash: md5
+      md5: 9d6739dcfbb71769b56ecb6ea1414df9
+      size: 3307
+    params:
+      configs/pipeline.yaml:
+        data.sha256:
+          572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb
+        data.url:
+          https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip
+        download:
+          attempts: 3
+          backoff: 1.0
+          timeout: 60
+    outs:
+    - path: data/raw/manifest.json
+      hash: md5
+      md5: 1e6350553d2b4cf67225424eb956f951
+      size: 267
+    - path: data/raw/online_retail_ii.zip
+      hash: md5
+      md5: dc74ff2011818f6baebf525b50f19a07
+      size: 45622418
+  convert:
+    cmd: python tools/run_stage.py convert
+    deps:
+    - path: data/raw/online_retail_ii.zip
+      hash: md5
+      md5: dc74ff2011818f6baebf525b50f19a07
+      size: 45622418
+    - path: src/retail_churn/ingestion/excel_to_parquet.py
+      hash: md5
+      md5: 7cf5e97b117668b3129437cea168fed5
+      size: 3552
+    - path: tools/run_stage.py
+      hash: md5
+      md5: 9d6739dcfbb71769b56ecb6ea1414df9
+      size: 3307
+    outs:
+    - path: data/processed/transactions.parquet
+      hash: md5
+      md5: c4eb1a4b3c9e82929f53c98ad6b9b196
+      size: 7238628
+  prepare:
+    cmd: python tools/run_stage.py prepare
+    deps:
+    - path: data/processed/transactions.parquet
+      hash: md5
+      md5: c4eb1a4b3c9e82929f53c98ad6b9b196
+      size: 7238628
+    - path: src/retail_churn/data_engineering.py
+      hash: md5
+      md5: efe914d3060b63f4e5c5af882660c69d
+      size: 13387
+    - path: src/retail_churn/features
+      hash: md5
+      md5: 075acdb4988cb0f1d5e893121b89e8f4.dir
+      size: 4481
+      nfiles: 3
+    - path: src/retail_churn/preprocessing
+      hash: md5
+      md5: 42a2e920b8f948753ed09b175b202205.dir
+      size: 5484
+      nfiles: 3
+    - path: src/retail_churn/spark_session.py
+      hash: md5
+      md5: 32a9a88e44ea576d16dae4df590eeffb
+      size: 807
+    - path: tools/run_stage.py
+      hash: md5
+      md5: 9d6739dcfbb71769b56ecb6ea1414df9
+      size: 3307
+    params:
+      configs/pipeline.yaml:
+        engineering:
+          active_window_days: 365
+          paths:
+            bronze: data/processed/bronze
+            purchases: data/processed/silver_purchases
+            returns: data/processed/silver_returns
+            features: data/features/customer_snapshots
+          outlier_quantity: 10000
+          data_end: '2011-12-09'
+          cutoffs:
+            train:
+            - '2010-03-01'
+            - '2010-04-01'
+            - '2010-05-01'
+            - '2010-06-01'
+            - '2010-07-01'
+            - '2010-08-01'
+            - '2010-09-01'
+            - '2010-10-01'
+            - '2010-11-01'
+            - '2010-12-01'
+            - '2011-01-01'
+            validation:
+            - '2011-05-01'
+            - '2011-06-01'
+            test:
+            - '2011-09-01'
+            - '2011-10-01'
+        labels:
+          horizon_days: 90
+        spark:
+          master: local[4]
+          driver_memory: 4g
+          shuffle_partitions: 8
+          app_name: retail-churn
+    outs:
+    - path: data/features/customer_snapshots
+      hash: md5
+      md5: e0cda7d789e930dfb6f34890a1b29105.dir
+      size: 6480713
+      nfiles: 174
+    - path: data/processed/bronze
+      hash: md5
+      md5: 839c26bcc5555dc6081350bcc63bb2dc.dir
+      size: 7349787
+      nfiles: 8
+    - path: data/processed/silver_purchases
+      hash: md5
+      md5: e7095f7c3b66b2ac724b5524f2c40494.dir
+      size: 8166094
+      nfiles: 12
+    - path: data/processed/silver_returns
+      hash: md5
+      md5: a922debf16490e90fd4c00671651254f.dir
+      size: 485127
+      nfiles: 12
+    - path: reports/data_quality.md
+      hash: md5
+      md5: 328f22cc2ae70ddcbd060a72ca5b2557
+      size: 4292
+    - path: reports/features_metrics.json
+      hash: md5
+      md5: 1722cc0c7e5fd14cb453f208ddaf7993
+      size: 1686
+  train:
+    cmd: python tools/run_stage.py train
+    deps:
+    - path: data/features/customer_snapshots
+      hash: md5
+      md5: e0cda7d789e930dfb6f34890a1b29105.dir
+      size: 6480713
+      nfiles: 174
+    - path: requirements-training.txt
+      hash: md5
+      md5: 68ac0f39ef0cdb8fbb54429f55390048
+      size: 156
+    - path: src/retail_churn/evaluation/metrics.py
+      hash: md5
+      md5: fc5fe53027781a0fd034d60af5a1e69e
+      size: 1810
+    - path: src/retail_churn/training/models.py
+      hash: md5
+      md5: 26b19c688de4872151fb93d71b00247a
+      size: 1897
+    - path: src/retail_churn/training/selection.py
+      hash: md5
+      md5: de9a43bf3afacc0566e9b40a921cb54d
+      size: 1415
+    - path: src/retail_churn/training/train.py
+      hash: md5
+      md5: 8040181684e61581b7b57e876ed02e51
+      size: 10538
+    - path: tools/run_stage.py
+      hash: md5
+      md5: 9d6739dcfbb71769b56ecb6ea1414df9
+      size: 3307
+    params:
+      configs/pipeline.yaml:
+        training:
+          experiment_name: retail-churn
+          registered_model_name: retail-churn
+          candidates:
+            baseline:
+            - {}
+            lr:
+            - regParam: 0.01
+              maxIter: 60
+            - regParam: 0.1
+              maxIter: 60
+            rf:
+            - maxDepth: 4
+              numTrees: 30
+            - maxDepth: 6
+              numTrees: 30
+            gbt:
+            - maxDepth: 3
+              maxIter: 25
+            - maxDepth: 5
+              maxIter: 25
+    outs:
+    - path: data/models
+      hash: md5
+      md5: e06ef20c2ba64eb5922221efc44ccdee.dir
+      size: 378273
+      nfiles: 168
+    - path: reports/error_segments_metrics.json
+      hash: md5
+      md5: 2157d6162c33f37fb4578417ae305a84
+      size: 1388
+    - path: reports/model_artifacts
+      hash: md5
+      md5: 9acd038a505bfe6f2c77eee23d020a06.dir
+      size: 3015719
+      nfiles: 48
+    - path: reports/model_comparison_metrics.json
+      hash: md5
+      md5: 34d6ebd2d8a23e1a689ef0f919b8f7ab
+      size: 11255
+  publish:
+    cmd: python tools/run_stage.py publish
+    deps:
+    - path: Dockerfile.training
+      hash: md5
+      md5: dced1e43c5d986c1ee9abc8848d5059b
+      size: 378
+    - path: data/models/training_receipt.json
+      hash: md5
+      md5: 34d6ebd2d8a23e1a689ef0f919b8f7ab
+      size: 11255
+    - path: docker-compose.yml
+      hash: md5
+      md5: a53cc5347ba4a0bcb7f10f0a0f7b4f05
+      size: 1970
+    - path: reports/model_comparison_metrics.json
+      hash: md5
+      md5: 34d6ebd2d8a23e1a689ef0f919b8f7ab
+      size: 11255
+    - path: requirements-tracking.txt
+      hash: md5
+      md5: 3440dbd9f40ed87f6f5fee1c6da08e93
+      size: 19
+    - path: src/retail_churn/training/artifacts.py
+      hash: md5
+      md5: f5408be8029f86fd6108757a9fa1ec6b
+      size: 408
+    - path: src/retail_churn/training/publish.py
+      hash: md5
+      md5: de8c32402135aaf9669473888842a697
+      size: 6674
+    - path: tools/run_stage.py
+      hash: md5
+      md5: 9d6739dcfbb71769b56ecb6ea1414df9
+      size: 3307
+    - path: tools/start_tracking.py
+      hash: md5
+      md5: 978f5d294709b140998187ee2b61502a
+      size: 1111
+    outs:
+    - path: reports/mlflow_registry.json
+      hash: md5
+      md5: 0d5164d84908cc0d8ff7b1fbefe72001
+      size: 666

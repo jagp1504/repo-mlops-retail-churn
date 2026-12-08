@@ -93,3 +93,85 @@ pas extrapoles. Cette censure a gauche limite la comparabilite des premieres cou
 | train | 34333 | 52.235459% | 34223 | 52.105309% |
 | validation | 9705 | 65.842349% | 8643 | 62.351036% |
 | test | 5224 | 57.197550% | 4324 | 50.462535% |
+
+## Modelisation et selection (Etape C)
+
+Chaque candidat est ajuste sur le meme train temporel. La validation compare deux
+regParam pour LR, deux profondeurs RF et deux profondeurs GBT. Les poids equilibres
+sont calcules sur train ; StandardScaler est ajuste dans le pipeline LR sur train.
+La selection maximise exclusivement la PR-AUC de validation, sur des observations
+verifiees identiques par empreinte. Les egalites exactes suivent l'ordre fixe des noms.
+Le baseline predit churn si recency_days > 90 ; son score de classement est la recence.
+Les modeles appris utilisent la probabilite de classe 1 et un seuil fixe de 0,5.
+La PR-AUC est l'aire trapezoidale de la courbe precision-rappel, pas average precision.
+Les metriques ne sont pas ponderees. Aucun seuil ou choix n'est ajuste sur test.
+
+La configuration gagnante est ecrite avant de lire les predictions/labels de test.
+Seul ce modele est evalue sur test, sans reentrainement sur validation. Un recu
+persistant est cree avant l'evaluation ; une relance identique reutilise ses resultats.
+Une nouvelle experience apres modification exige une revue explicite du protocole
+de holdout. DVC preserve le dossier des modeles pour ne pas supprimer ce verrou.
+Les diagnostics de segments utilisent les predictions de test deja figees.
+
+## Ressources et suivi MLflow
+
+Les ajustements Spark sont executes avec local[4], driver 4g et un conteneur limite
+a 6 Go. Le runner arrete exclusivement les services du projet avant Spark, attend
+la fin de la JVM, puis demarre MLflow/PostgreSQL/MinIO pour publier les artefacts.
+Les resultats et modeles sont donc d'abord sauvegardes localement hors Git.
+MLflow enregistre ensuite les sept essais, les configurations, courbes, matrices,
+importances, empreintes de donnees et commit de base. Si le code est non commite,
+git_dirty=true et une empreinte SHA256 de la source rendent cet etat explicite.
+Le modele retenu est enregistre avec l'alias champion. Une relecture et un checksum
+d'un artefact depuis le serveur verifient le chemin de stockage reel.
+
+Le backend relationnel est PostgreSQL ; les artefacts sont dans un bucket MinIO prive,
+via le proxy MLflow. Les clients n'ont pas besoin de connaitre les secrets S3.
+Les secrets aleatoires sont generes dans .env, ignore par Git ; .env.example n'a que
+des valeurs de remplacement. Les ports publies sont limites a localhost et le port
+PostgreSQL propose est 55432 pour eviter le port habituel 5432.
+
+Le conteneur d'entrainement utilise MLflow 3.1.3 et PyArrow 20.0.0 pour respecter sa
+contrainte pyarrow<21 ; le conteneur d'ingestion conserve les versions validees en A/B.
+DVC 3.63.0 utilise pathspec 0.12.1 pour eviter une incompatibilite constatee avec la branche 1.x.
+Les images MinIO officielles ayant refuse les pulls, Dockerfile.minio construit
+une revision fixe du depot officiel, avec checksum de l'archive et licence conservee.
+La revision et l'empreinte sont dans reports/minio_build_metrics.json ; aucun miroir
+tiers n'est utilise. Le build est fait avant les entrainements pour contenir la memoire.
+
+## Reproduction DVC
+
+dvc.yaml decrit download -> convert -> prepare -> train -> publish. dvc.lock contient
+les empreintes des donnees ; le cache et le stockage local restent hors Git.
+Le runner selectionne le Python du venv pour les etapes natives et Docker pour Spark.
+Une reproduction sans changement reutilise les resultats et ne reevalue pas le test.
+Le stockage local data/dvc-store sert de destination DVC ; les donnees restent aussi
+telechargeables depuis la source publique pour une reconstruction sans cache local.
+La promotion dans le Registry est idempotente pour un meme essai selectionne.
+
+Le serveur MLflow utilise SQLAlchemy 2.0.44 (requirements-tracking.txt) : un test
+de regression reproduit l'import manquant avec 2.1 avant ce verrouillage.
+Cette contrainte concerne le backend SQL ; elle ne change pas les modeles ajustes
+ni leurs predictions figees. Le recu de test est conserve pendant la publication.
+
+## Publication des artefacts sur une petite machine
+
+Les modeles ajustes sont publies fichier par fichier, de facon sequentielle,
+avec conservation des chemins et octets d'origine. Un test couvre ces chemins.
+Le serveur utilise un worker Gunicorn et quatre threads, avec timeout borne.
+Des blocages et avertissements de parsing HTTP ont ete observes pendant les
+premiers transferts ; la publication est reprise par run sans refaire les fits
+ni les predictions de test. Les parametres S3 de checksum sont fixes a
+when_required pour la compatibilite du stockage local ; un audit SHA256 de
+tous les fichiers du champion verifie leur integrite apres telechargement.
+Le controle du tracking confirme sept runs termines, un jeu de validation
+identique et des metriques de test sur le seul run selectionne.
+
+## Reference de test et limites temporelles
+
+La regle recency_days > 90 est une reference fixe, sans fit ni selection sur test.
+Son evaluation descriptive ajoutee apres revue ne modifie ni le champion, ni son
+recu de test, ni les resultats figes des modeles appris. Les observations sont
+verifiees identiques. Le test est une seule coupure (2011-09-01, 4324 observations).
+Le Registry contient actuellement une seule version apprise ; au moins deux
+versions apprises seront necessaires pour demontrer le rollback a l'etape F.

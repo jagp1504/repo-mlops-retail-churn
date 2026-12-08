@@ -17,7 +17,11 @@ def main():
     manager.kernel_spec.argv[0] = sys.executable
     client = NotebookClient(notebook, km=manager, timeout=120,
                             resources={"metadata": {"path": str(root)}})
-    client.execute()
+    try:
+        client.execute()
+    finally:
+        if manager.has_kernel:
+            manager.shutdown_kernel(now=True)
     nbformat.validate(notebook)
     figures = 0
     for cell in notebook.cells:
@@ -33,7 +37,7 @@ def main():
     text = nbformat.writes(notebook)
     if str(root) in text or str(root).replace("\\", "\\\\") in text:
         raise RuntimeError("Notebook unexpectedly contains a machine-specific path")
-    target.write_text(text, encoding="utf-8")
+    target.write_text(text, encoding="utf-8", newline="\n")
     print(f"Notebook executed successfully: {figures} figures, no error outputs.")
 
 

@@ -1,0 +1,85 @@
+stages:
+  download:
+    cmd: python tools/run_stage.py download
+    deps:
+      - tools/run_stage.py
+      - src/retail_churn/ingestion/download.py
+      - src/retail_churn/poc.py
+    params:
+      - configs/pipeline.yaml:
+          - data.url
+          - data.sha256
+          - download
+    outs:
+      - data/raw/online_retail_ii.zip
+      - data/raw/manifest.json
+  convert:
+    cmd: python tools/run_stage.py convert
+    deps:
+      - tools/run_stage.py
+      - src/retail_churn/ingestion/excel_to_parquet.py
+      - data/raw/online_retail_ii.zip
+    outs:
+      - data/processed/transactions.parquet
+  prepare:
+    cmd: python tools/run_stage.py prepare
+    deps:
+      - tools/run_stage.py
+      - src/retail_churn/data_engineering.py
+      - src/retail_churn/preprocessing
+      - src/retail_churn/features
+      - src/retail_churn/spark_session.py
+      - data/processed/transactions.parquet
+    params:
+      - configs/pipeline.yaml:
+          - engineering
+          - labels
+          - spark
+    outs:
+      - data/processed/bronze
+      - data/processed/silver_purchases
+      - data/processed/silver_returns
+      - data/features/customer_snapshots
+      - reports/data_quality.md:
+          cache: false
+    metrics:
+      - reports/features_metrics.json:
+          cache: false
+  train:
+    cmd: python tools/run_stage.py train
+    deps:
+      - tools/run_stage.py
+      - src/retail_churn/training/train.py
+      - src/retail_churn/training/models.py
+      - src/retail_churn/training/selection.py
+      - src/retail_churn/evaluation/metrics.py
+      - requirements-training.txt
+      - data/features/customer_snapshots
+    params:
+      - configs/pipeline.yaml:
+          - training
+    outs:
+      - data/models:
+          persist: true
+      - reports/model_artifacts:
+          persist: true
+    metrics:
+      - reports/model_comparison_metrics.json:
+          cache: false
+      - reports/error_segments_metrics.json:
+          cache: false
+  publish:
+    cmd: python tools/run_stage.py publish
+    deps:
+      - tools/run_stage.py
+      - src/retail_churn/training/publish.py
+      - src/retail_churn/training/artifacts.py
+      - docker-compose.yml
+      - Dockerfile.training
+      - requirements-tracking.txt
+      - tools/start_tracking.py
+      - data/models/training_receipt.json
+      - reports/model_comparison_metrics.json
+    outs:
+      - reports/mlflow_registry.json:
+          cache: false

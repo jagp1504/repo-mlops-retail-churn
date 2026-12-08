@@ -1,0 +1,7 @@
+[core]
+    remote = local
+    analytics = false
+[cache]
+    type = copy
+['remote "local"']
+    url = ../data/dvc-store

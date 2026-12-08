@@ -1,0 +1,30 @@
+{
+  "purpose": "fixed_reference_only_not_selection",
+  "rule": "recency_days > 90",
+  "ranking_score": "recency_days",
+  "metrics": {
+    "rows": 4324,
+    "positives": 2182,
+    "pr_auc": 0.6800023348675996,
+    "roc_auc": 0.7080210636041767,
+    "precision": 0.6523908523908524,
+    "recall": 0.7190650779101742,
+    "f1": 0.684107259646828,
+    "confusion_matrix": [
+      [
+        1306,
+        836
+      ],
+      [
+        613,
+        1569
+      ]
+    ]
+  },
+  "cutoffs": [
+    "2011-09-01"
+  ],
+  "observation_hash": "03b6e0f710acd848c00eb47274e2e9feb80d492609cede59fafda594dec32dbe",
+  "champion_receipt_sha256": "00ff952984c2cba3c6fc3294dbbe7f9d4efcc338f984aa6c8dc53d7185546bf4",
+  "champion_receipt_unchanged": true
+}

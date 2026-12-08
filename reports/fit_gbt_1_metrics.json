@@ -1,0 +1,28 @@
+{
+  "started_at": "2026-12-08T02:19:25.311819+00:00",
+  "status": "ok",
+  "name": "gbt_1",
+  "family": "gbt",
+  "validation": {
+    "rows": 8643,
+    "positives": 5389,
+    "pr_auc": 0.8162544830597764,
+    "roc_auc": 0.7759325405401953,
+    "precision": 0.7593574031136138,
+    "recall": 0.8508071998515494,
+    "f1": 0.8024853417344885,
+    "confusion_matrix": [
+      [
+        1801,
+        1453
+      ],
+      [
+        804,
+        4585
+      ]
+    ]
+  },
+  "seconds": 19.858,
+  "peak_tree_rss_mib": 2070.33,
+  "sample_interval_ms": 50
+}

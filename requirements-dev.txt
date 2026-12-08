@@ -3,3 +3,5 @@ pytest==9.2.0
 pytest-cov==7.1.0
 ruff==0.17.6
 -r requirements-notebook.txt
+-r requirements-dvc.txt
+playwright==1.56.0

@@ -6,3 +6,9 @@
 !configs/
 !configs/**
 **/__pycache__
+!requirements-training.txt
+!tools/
+!tools/start_tracking.py
+!Dockerfile.training
+!Dockerfile.minio
+!requirements-tracking.txt

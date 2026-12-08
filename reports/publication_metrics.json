@@ -1,0 +1,10 @@
+{
+  "started_at": "2026-12-08T02:49:03.021126+00:00",
+  "status": "ok",
+  "runs": 7,
+  "model_version": "1",
+  "alias": "champion",
+  "seconds": 307.267,
+  "peak_tree_rss_mib": 167.87,
+  "sample_interval_ms": 50
+}

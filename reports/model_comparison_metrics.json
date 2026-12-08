@@ -1,0 +1,425 @@
+{
+  "fingerprint": "34991e70de77dd19d1fbe5b6ea4bada27235c79827535d78f7c86e9a163b999c",
+  "winner": {
+    "name": "rf_1",
+    "family": "rf",
+    "params": {
+      "maxDepth": 6,
+      "numTrees": 30
+    },
+    "validation_pr_auc": 0.8456243422241179,
+    "validation_data_hash": "5932f196fe6ace6e553961978f353d7a3442ae7714ce9a28ab8c57de8cf3f763",
+    "validation": {
+      "rows": 8643,
+      "positives": 5389,
+      "pr_auc": 0.8456243422241179,
+      "roc_auc": 0.7972837975055151,
+      "precision": 0.7766672410821989,
+      "recall": 0.8363332714789385,
+      "f1": 0.8053967119370979,
+      "confusion_matrix": [
+        [
+          1958,
+          1296
+        ],
+        [
+          882,
+          4507
+        ]
+      ]
+    },
+    "model_path": "data/models/candidates/rf_1",
+    "artifact_path": "reports/model_artifacts/rf_1"
+  },
+  "provenance": {
+    "git_commit": "51d03075182f25ebedb9c731b6fde808567fe7d8",
+    "git_dirty": true,
+    "source_code_sha256": "e21b6b38eb9f2325617b10d7c13796381cb54d2c668d454aa029f42115d6ebc2",
+    "features_dvc_md5": "e0cda7d789e930dfb6f34890a1b29105.dir",
+    "snapshot_sha256": "62df3ca9c47186611fbc21dd21ee769f33dec9acfe88e77e47f35cb5b200ceb1",
+    "source_zip_sha256": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb",
+    "feature_columns": [
+      "recency_days",
+      "tenure_days",
+      "frequency_lifetime",
+      "distinct_products",
+      "frequency_30d",
+      "monetary_30d",
+      "frequency_90d",
+      "monetary_90d",
+      "frequency_180d",
+      "monetary_180d",
+      "frequency_365d",
+      "monetary_365d",
+      "monetary_previous_90d",
+      "mean_days_between_purchases",
+      "std_days_between_purchases",
+      "avg_basket_value",
+      "return_ratio",
+      "is_uk",
+      "monetary_trend_90d"
+    ],
+    "train_rows": 34223,
+    "validation_rows": 8643,
+    "validation_data_hash": "5932f196fe6ace6e553961978f353d7a3442ae7714ce9a28ab8c57de8cf3f763"
+  },
+  "candidates": [
+    {
+      "name": "baseline_0",
+      "family": "baseline",
+      "params": {},
+      "validation_pr_auc": 0.8059423399089289,
+      "validation_data_hash": "5932f196fe6ace6e553961978f353d7a3442ae7714ce9a28ab8c57de8cf3f763",
+      "validation": {
+        "rows": 8643,
+        "positives": 5389,
+        "pr_auc": 0.8059423399089289,
+        "roc_auc": 0.7420069827414832,
+        "precision": 0.785699395455493,
+        "recall": 0.699387641491928,
+        "f1": 0.7400353426271353,
+        "confusion_matrix": [
+          [
+            2226,
+            1028
+          ],
+          [
+            1620,
+            3769
+          ]
+        ]
+      },
+      "model_path": "data/models/candidates/baseline_0",
+      "artifact_path": "reports/model_artifacts/baseline_0"
+    },
+    {
+      "name": "lr_0",
+      "family": "lr",
+      "params": {
+        "regParam": 0.01,
+        "maxIter": 60
+      },
+      "validation_pr_auc": 0.8318803797862941,
+      "validation_data_hash": "5932f196fe6ace6e553961978f353d7a3442ae7714ce9a28ab8c57de8cf3f763",
+      "validation": {
+        "rows": 8643,
+        "positives": 5389,
+        "pr_auc": 0.8318803797862941,
+        "roc_auc": 0.7877526131390824,
+        "precision": 0.784994602374955,
+        "recall": 0.8096121729448877,
+        "f1": 0.7971133643920709,
+        "confusion_matrix": [
+          [
+            2059,
+            1195
+          ],
+          [
+            1026,
+            4363
+          ]
+        ]
+      },
+      "model_path": "data/models/candidates/lr_0",
+      "artifact_path": "reports/model_artifacts/lr_0"
+    },
+    {
+      "name": "lr_1",
+      "family": "lr",
+      "params": {
+        "regParam": 0.1,
+        "maxIter": 60
+      },
+      "validation_pr_auc": 0.8324513189495599,
+      "validation_data_hash": "5932f196fe6ace6e553961978f353d7a3442ae7714ce9a28ab8c57de8cf3f763",
+      "validation": {
+        "rows": 8643,
+        "positives": 5389,
+        "pr_auc": 0.8324513189495599,
+        "roc_auc": 0.786965138642615,
+        "precision": 0.7899943998506627,
+        "recall": 0.7853033958062721,
+        "f1": 0.787641913270054,
+        "confusion_matrix": [
+          [
+            2129,
+            1125
+          ],
+          [
+            1157,
+            4232
+          ]
+        ]
+      },
+      "model_path": "data/models/candidates/lr_1",
+      "artifact_path": "reports/model_artifacts/lr_1"
+    },
+    {
+      "name": "rf_0",
+      "family": "rf",
+      "params": {
+        "maxDepth": 4,
+        "numTrees": 30
+      },
+      "validation_pr_auc": 0.8378375147900298,
+      "validation_data_hash": "5932f196fe6ace6e553961978f353d7a3442ae7714ce9a28ab8c57de8cf3f763",
+      "validation": {
+        "rows": 8643,
+        "positives": 5389,
+        "pr_auc": 0.8378375147900298,
+        "roc_auc": 0.7921652132784772,
+        "precision": 0.7759638763459534,
+        "recall": 0.8290963072926332,
+        "f1": 0.8016506683412578,
+        "confusion_matrix": [
+          [
+            1964,
+            1290
+          ],
+          [
+            921,
+            4468
+          ]
+        ]
+      },
+      "model_path": "data/models/candidates/rf_0",
+      "artifact_path": "reports/model_artifacts/rf_0"
+    },
+    {
+      "name": "rf_1",
+      "family": "rf",
+      "params": {
+        "maxDepth": 6,
+        "numTrees": 30
+      },
+      "validation_pr_auc": 0.8456243422241179,
+      "validation_data_hash": "5932f196fe6ace6e553961978f353d7a3442ae7714ce9a28ab8c57de8cf3f763",
+      "validation": {
+        "rows": 8643,
+        "positives": 5389,
+        "pr_auc": 0.8456243422241179,
+        "roc_auc": 0.7972837975055151,
+        "precision": 0.7766672410821989,
+        "recall": 0.8363332714789385,
+        "f1": 0.8053967119370979,
+        "confusion_matrix": [
+          [
+            1958,
+            1296
+          ],
+          [
+            882,
+            4507
+          ]
+        ]
+      },
+      "model_path": "data/models/candidates/rf_1",
+      "artifact_path": "reports/model_artifacts/rf_1"
+    },
+    {
+      "name": "gbt_0",
+      "family": "gbt",
+      "params": {
+        "maxDepth": 3,
+        "maxIter": 25
+      },
+      "validation_pr_auc": 0.8199099697544309,
+      "validation_data_hash": "5932f196fe6ace6e553961978f353d7a3442ae7714ce9a28ab8c57de8cf3f763",
+      "validation": {
+        "rows": 8643,
+        "positives": 5389,
+        "pr_auc": 0.8199099697544309,
+        "roc_auc": 0.779447862276761,
+        "precision": 0.7576543009881743,
+        "recall": 0.8678790128038597,
+        "f1": 0.8090295796574987,
+        "confusion_matrix": [
+          [
+            1758,
+            1496
+          ],
+          [
+            712,
+            4677
+          ]
+        ]
+      },
+      "model_path": "data/models/candidates/gbt_0",
+      "artifact_path": "reports/model_artifacts/gbt_0"
+    },
+    {
+      "name": "gbt_1",
+      "family": "gbt",
+      "params": {
+        "maxDepth": 5,
+        "maxIter": 25
+      },
+      "validation_pr_auc": 0.8162544830597764,
+      "validation_data_hash": "5932f196fe6ace6e553961978f353d7a3442ae7714ce9a28ab8c57de8cf3f763",
+      "validation": {
+        "rows": 8643,
+        "positives": 5389,
+        "pr_auc": 0.8162544830597764,
+        "roc_auc": 0.7759325405401953,
+        "precision": 0.7593574031136138,
+        "recall": 0.8508071998515494,
+        "f1": 0.8024853417344885,
+        "confusion_matrix": [
+          [
+            1801,
+            1453
+          ],
+          [
+            804,
+            4585
+          ]
+        ]
+      },
+      "model_path": "data/models/candidates/gbt_1",
+      "artifact_path": "reports/model_artifacts/gbt_1"
+    }
+  ],
+  "selection_metric": "validation_pr_auc",
+  "test": {
+    "rows": 4324,
+    "positives": 2182,
+    "pr_auc": 0.7378184805961789,
+    "roc_auc": 0.7667321587969134,
+    "precision": 0.6536705303828592,
+    "recall": 0.8528872593950504,
+    "f1": 0.7401073772121695,
+    "confusion_matrix": [
+      [
+        1156,
+        986
+      ],
+      [
+        321,
+        1861
+      ]
+    ]
+  },
+  "best_by_family": {
+    "baseline": {
+      "name": "baseline_0",
+      "family": "baseline",
+      "params": {},
+      "validation_pr_auc": 0.8059423399089289,
+      "validation_data_hash": "5932f196fe6ace6e553961978f353d7a3442ae7714ce9a28ab8c57de8cf3f763",
+      "validation": {
+        "rows": 8643,
+        "positives": 5389,
+        "pr_auc": 0.8059423399089289,
+        "roc_auc": 0.7420069827414832,
+        "precision": 0.785699395455493,
+        "recall": 0.699387641491928,
+        "f1": 0.7400353426271353,
+        "confusion_matrix": [
+          [
+            2226,
+            1028
+          ],
+          [
+            1620,
+            3769
+          ]
+        ]
+      },
+      "model_path": "data/models/candidates/baseline_0",
+      "artifact_path": "reports/model_artifacts/baseline_0"
+    },
+    "lr": {
+      "name": "lr_1",
+      "family": "lr",
+      "params": {
+        "regParam": 0.1,
+        "maxIter": 60
+      },
+      "validation_pr_auc": 0.8324513189495599,
+      "validation_data_hash": "5932f196fe6ace6e553961978f353d7a3442ae7714ce9a28ab8c57de8cf3f763",
+      "validation": {
+        "rows": 8643,
+        "positives": 5389,
+        "pr_auc": 0.8324513189495599,
+        "roc_auc": 0.786965138642615,
+        "precision": 0.7899943998506627,
+        "recall": 0.7853033958062721,
+        "f1": 0.787641913270054,
+        "confusion_matrix": [
+          [
+            2129,
+            1125
+          ],
+          [
+            1157,
+            4232
+          ]
+        ]
+      },
+      "model_path": "data/models/candidates/lr_1",
+      "artifact_path": "reports/model_artifacts/lr_1"
+    },
+    "rf": {
+      "name": "rf_1",
+      "family": "rf",
+      "params": {
+        "maxDepth": 6,
+        "numTrees": 30
+      },
+      "validation_pr_auc": 0.8456243422241179,
+      "validation_data_hash": "5932f196fe6ace6e553961978f353d7a3442ae7714ce9a28ab8c57de8cf3f763",
+      "validation": {
+        "rows": 8643,
+        "positives": 5389,
+        "pr_auc": 0.8456243422241179,
+        "roc_auc": 0.7972837975055151,
+        "precision": 0.7766672410821989,
+        "recall": 0.8363332714789385,
+        "f1": 0.8053967119370979,
+        "confusion_matrix": [
+          [
+            1958,
+            1296
+          ],
+          [
+            882,
+            4507
+          ]
+        ]
+      },
+      "model_path": "data/models/candidates/rf_1",
+      "artifact_path": "reports/model_artifacts/rf_1"
+    },
+    "gbt": {
+      "name": "gbt_0",
+      "family": "gbt",
+      "params": {
+        "maxDepth": 3,
+        "maxIter": 25
+      },
+      "validation_pr_auc": 0.8199099697544309,
+      "validation_data_hash": "5932f196fe6ace6e553961978f353d7a3442ae7714ce9a28ab8c57de8cf3f763",
+      "validation": {
+        "rows": 8643,
+        "positives": 5389,
+        "pr_auc": 0.8199099697544309,
+        "roc_auc": 0.779447862276761,
+        "precision": 0.7576543009881743,
+        "recall": 0.8678790128038597,
+        "f1": 0.8090295796574987,
+        "confusion_matrix": [
+          [
+            1758,
+            1496
+          ],
+          [
+            712,
+            4677
+          ]
+        ]
+      },
+      "model_path": "data/models/candidates/gbt_0",
+      "artifact_path": "reports/model_artifacts/gbt_0"
+    }
+  }
+}

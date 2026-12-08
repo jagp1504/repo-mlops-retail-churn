@@ -1,0 +1,33 @@
+{
+  "model_name": "retail-churn",
+  "model_version": "1",
+  "selected_run_id": "8503653b20454ea1a7114b626614a6b4",
+  "verified_files": 24,
+  "all_file_sha256_match": true,
+  "files": {
+    "MLmodel": "51e6cd4eca0fae99bfed7e2abc0864524609b297499d4995aab0543ce3d8c7be",
+    "python_env.yaml": "962b9a88c2a6fd3eca8a8070c376ff43967a76bfba50cb958ddd67db6942e91b",
+    "conda.yaml": "38475275608b97b844f11bbfdb59cf01d5d7c0f0f241603f5ca56ba0df5d86ab",
+    "requirements.txt": "692adf5e82fb4b61a6446c6e42752c2274912487b286dd26f07252fc4c1eaf9a",
+    "sparkml/metadata/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sparkml/metadata/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+    "sparkml/metadata/part-00000-516928d7-443d-4fe1-9c3c-9aaeed1a499c-c000.txt": "e9ad2258f5384c2c141da98be1b0c694b3f2ff0a62f653883ca6972ca2376095",
+    "sparkml/metadata/.part-00000-516928d7-443d-4fe1-9c3c-9aaeed1a499c-c000.txt.crc": "8dfefa8d27c27b16f9b15cc78fb2c10cdc87b407074c66aa4170afa9c7d8ade8",
+    "sparkml/stages/0_VectorAssembler_e62c23e64d29/metadata/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sparkml/stages/0_VectorAssembler_e62c23e64d29/metadata/part-00000-a81a4204-04a0-4369-b0eb-9c6d3c29b8f9-c000.txt": "6c0797e1d3c285d413e6d61d63772695afdcaa283eb838bb6e2ba9e6a289613b",
+    "sparkml/stages/0_VectorAssembler_e62c23e64d29/metadata/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+    "sparkml/stages/0_VectorAssembler_e62c23e64d29/metadata/.part-00000-a81a4204-04a0-4369-b0eb-9c6d3c29b8f9-c000.txt.crc": "73dee40f1a2ae6cfeffd132906cd446782bce5b7edb14039d29d8fe44767310b",
+    "sparkml/stages/1_RandomForestClassifier_fd77f9b39d03/treesMetadata/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sparkml/stages/1_RandomForestClassifier_fd77f9b39d03/treesMetadata/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+    "sparkml/stages/1_RandomForestClassifier_fd77f9b39d03/treesMetadata/.part-00000-559883a1-5f91-4660-8007-00ac65f594e6-c000.snappy.parquet.crc": "5c93b0808e5691bf23e53310ffad80b14bbd3ab4e85148f45ab3aae81ba50c53",
+    "sparkml/stages/1_RandomForestClassifier_fd77f9b39d03/treesMetadata/part-00000-559883a1-5f91-4660-8007-00ac65f594e6-c000.snappy.parquet": "b236384f695c85a91165c53966bacfe067277abb0163b5886a647cf4bc72132e",
+    "sparkml/stages/1_RandomForestClassifier_fd77f9b39d03/data/.part-00000-33530cc8-48d9-451e-b9cd-5c1937f7fedc-c000.snappy.parquet.crc": "66a7fc589b2a2213473f07c17933cbdcc7878b0ee46ba7b01b49523344a9dd89",
+    "sparkml/stages/1_RandomForestClassifier_fd77f9b39d03/data/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sparkml/stages/1_RandomForestClassifier_fd77f9b39d03/data/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+    "sparkml/stages/1_RandomForestClassifier_fd77f9b39d03/data/part-00000-33530cc8-48d9-451e-b9cd-5c1937f7fedc-c000.snappy.parquet": "3d184fee6b1cf310dc1ebdd43cf8089024d8af6fc6605aec203f75c391a4b4ce",
+    "sparkml/stages/1_RandomForestClassifier_fd77f9b39d03/metadata/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sparkml/stages/1_RandomForestClassifier_fd77f9b39d03/metadata/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+    "sparkml/stages/1_RandomForestClassifier_fd77f9b39d03/metadata/.part-00000-eecff5e2-e611-4712-a3aa-478421f2102e-c000.txt.crc": "2d549cc6e8a11f3e390d99a7ea796a681b7140466d56504e9235cdc0ba319b68",
+    "sparkml/stages/1_RandomForestClassifier_fd77f9b39d03/metadata/part-00000-eecff5e2-e611-4712-a3aa-478421f2102e-c000.txt": "5daced112da6a96198fedf44c8a162ad9d8e852173072ee9848d546898b1d0ff"
+  }
+}

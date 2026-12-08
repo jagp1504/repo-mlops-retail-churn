@@ -1,0 +1,89 @@
+{
+  "active_window_days": 365,
+  "before": {
+    "test": {
+      "split": "test",
+      "observations": 5224,
+      "customers": 5224,
+      "churned": 2988,
+      "churn_rate": 0.5719754977029097,
+      "cutoffs": [
+        "2011-09-01"
+      ]
+    },
+    "validation": {
+      "split": "validation",
+      "observations": 9705,
+      "customers": 4908,
+      "churned": 6390,
+      "churn_rate": 0.6584234930448223,
+      "cutoffs": [
+        "2011-05-01",
+        "2011-06-01"
+      ]
+    },
+    "train": {
+      "split": "train",
+      "observations": 34333,
+      "customers": 4315,
+      "churned": 17934,
+      "churn_rate": 0.522354585966854,
+      "cutoffs": [
+        "2010-03-01",
+        "2010-04-01",
+        "2010-05-01",
+        "2010-06-01",
+        "2010-07-01",
+        "2010-08-01",
+        "2010-09-01",
+        "2010-10-01",
+        "2010-11-01",
+        "2010-12-01",
+        "2011-01-01"
+      ]
+    }
+  },
+  "after": {
+    "test": {
+      "split": "test",
+      "observations": 4324,
+      "customers": 4324,
+      "churned": 2182,
+      "churn_rate": 0.5046253469010176,
+      "cutoffs": [
+        "2011-09-01"
+      ]
+    },
+    "validation": {
+      "split": "validation",
+      "observations": 8643,
+      "customers": 4446,
+      "churned": 5389,
+      "churn_rate": 0.6235103552007405,
+      "cutoffs": [
+        "2011-05-01",
+        "2011-06-01"
+      ]
+    },
+    "train": {
+      "split": "train",
+      "observations": 34223,
+      "customers": 4315,
+      "churned": 17832,
+      "churn_rate": 0.5210530929491862,
+      "cutoffs": [
+        "2010-03-01",
+        "2010-04-01",
+        "2010-05-01",
+        "2010-06-01",
+        "2010-07-01",
+        "2010-08-01",
+        "2010-09-01",
+        "2010-10-01",
+        "2010-11-01",
+        "2010-12-01",
+        "2011-01-01"
+      ]
+    }
+  }
+}

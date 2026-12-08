@@ -1,0 +1,81 @@
+{
+  "started_at": "2026-12-08T01:40:25.442301+00:00",
+  "status": "ok",
+  "splits": {
+    "test": {
+      "split": "test",
+      "observations": 4324,
+      "customers": 4324,
+      "churned": 2182,
+      "churn_rate": 0.5046253469010176,
+      "cutoffs": [
+        "2011-09-01"
+      ]
+    },
+    "validation": {
+      "split": "validation",
+      "observations": 8643,
+      "customers": 4446,
+      "churned": 5389,
+      "churn_rate": 0.6235103552007405,
+      "cutoffs": [
+        "2011-05-01",
+        "2011-06-01"
+      ]
+    },
+    "train": {
+      "split": "train",
+      "observations": 34223,
+      "customers": 4315,
+      "churned": 17832,
+      "churn_rate": 0.5210530929491862,
+      "cutoffs": [
+        "2010-03-01",
+        "2010-04-01",
+        "2010-05-01",
+        "2010-06-01",
+        "2010-07-01",
+        "2010-08-01",
+        "2010-09-01",
+        "2010-10-01",
+        "2010-11-01",
+        "2010-12-01",
+        "2011-01-01"
+      ]
+    }
+  },
+  "censored_cutoffs_excluded": {
+    "train": 0,
+    "validation": 0,
+    "test": 1
+  },
+  "rows": 47190,
+  "feature_columns": [
+    "customer_id",
+    "frequency_lifetime",
+    "distinct_products",
+    "frequency_30d",
+    "monetary_30d",
+    "frequency_90d",
+    "monetary_90d",
+    "frequency_180d",
+    "monetary_180d",
+    "frequency_365d",
+    "monetary_365d",
+    "monetary_previous_90d",
+    "mean_days_between_purchases",
+    "std_days_between_purchases",
+    "cutoff",
+    "recency_days",
+    "tenure_days",
+    "avg_basket_value",
+    "return_ratio",
+    "is_uk",
+    "monetary_trend_90d",
+    "churn",
+    "split"
+  ],
+  "seconds": 269.633,
+  "peak_tree_rss_mib": 3270.57,
+  "sample_interval_ms": 50
+}

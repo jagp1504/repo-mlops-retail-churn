@@ -2,7 +2,7 @@
 
 Execution du 7 decembre 2026 (heure de Toronto ; fichiers JSON horodates en UTC).
 Perimetre : extraction verifiee, conversion des deux feuilles, comptage Spark et test Delta.
-Aucun nettoyage, aucune feature, aucun entrainement (etapes B a G non commencees).
+Ce rapport decrit uniquement l'etape A ; les resultats B sont dans `data_quality.md`.
 
 ## Resultats mesures sur le fichier complet
 
@@ -68,7 +68,7 @@ Les memoires Windows et Linux ne sont pas directement comparables.
 - Delta valide par ecriture et relecture de 3 lignes synthetiques dans un dossier temporaire.
   Aucune table bronze/silver creee.
 - Le probe Windows a echoue avant creation de session : Ivy ne trouve pas le JAR ANTLR
-  via le cache Maven local dont le chemin contient un espace. Preuve : `spark_windows_probe.json`.
+  via le cache Maven local dont le chemin contient un espace. Le comptage Spark a ete valide dans Docker.
   Aucun bricolage Hadoop/winutils. Verification effectuee dans Docker.
 
 ## Reproduction
@@ -86,5 +86,4 @@ https://archive.ics.uci.edu/dataset/502/online+retail+ii.
 
 ## Prochaine etape
 
-Faire relire l'etape A avant de commencer B : bronze/silver Delta, regles de qualite
-comptees et documentees, puis features et labels temporels sans fuite de donnees.
+L'etape B est documentee dans `data_quality.md` et `docs/decisions.md`.

@@ -24,3 +24,8 @@ dossier/dossier_combine.html
 reports/pytest.xml
 reports/validation.txt
 reports/spark_windows_probe.json
+reports/step_b_pytest.xml
+reports/step_b_test_first.txt
+reports/*_run.log
+reports/notebook_preview*.png
+.ipynb_checkpoints/

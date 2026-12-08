@@ -17,3 +17,16 @@ spark:
   app_name: retail-churn
 labels:
   horizon_days: 90
+engineering:
+  active_window_days: 365
+  paths:
+    bronze: data/processed/bronze
+    purchases: data/processed/silver_purchases
+    returns: data/processed/silver_returns
+    features: data/features/customer_snapshots
+  outlier_quantity: 10000
+  data_end: '2011-12-09'
+  cutoffs:
+    train: ['2010-03-01', '2010-04-01', '2010-05-01', '2010-06-01', '2010-07-01', '2010-08-01', '2010-09-01', '2010-10-01', '2010-11-01', '2010-12-01', '2011-01-01']
+    validation: ['2011-05-01', '2011-06-01']
+    test: ['2011-09-01', '2011-10-01']

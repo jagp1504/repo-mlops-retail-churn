@@ -1,0 +1,60 @@
+{
+  "started_at": "2026-12-08T01:14:52.291007+00:00",
+  "status": "ok",
+  "input_rows": 1067371,
+  "purchase_rows": 776577,
+  "return_rows": 17586,
+  "rules": [
+    {
+      "rule": "missing_customer_id",
+      "before": 1067371,
+      "removed": 243007,
+      "after": 824364
+    },
+    {
+      "rule": "invalid_types_or_required_fields",
+      "before": 824364,
+      "removed": 0,
+      "after": 824364
+    },
+    {
+      "rule": "nonpositive_price",
+      "before": 824364,
+      "removed": 71,
+      "after": 824293
+    },
+    {
+      "rule": "non_product_stock_code",
+      "before": 824293,
+      "removed": 3728,
+      "after": 820565
+    },
+    {
+      "rule": "invalid_quantity_sign",
+      "before": 820565,
+      "removed": 0,
+      "after": 820565
+    },
+    {
+      "rule": "exact_duplicates",
+      "before": 820565,
+      "removed": 26402,
+      "after": 794163
+    },
+    {
+      "rule": "cancellations_to_returns",
+      "before": 794163,
+      "removed": 17586,
+      "after": 776577
+    }
+  ],
+  "outlier_threshold_units": 10000,
+  "outlier_purchase_rows": 7,
+  "outlier_return_rows": 2,
+  "purchase_customers": 5852,
+  "max_purchase_quantity": 80995,
+  "min_return_quantity": -80995,
+  "seconds": 76.346,
+  "peak_tree_rss_mib": 5650.38,
+  "sample_interval_ms": 50
+}

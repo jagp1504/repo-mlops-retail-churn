@@ -1,0 +1,298 @@
+{
+  "started_at": "2026-12-08T01:44:55.077872+00:00",
+  "status": "ok",
+  "monthly": [
+    {
+      "month": "2009-12",
+      "rows": 30208,
+      "revenue": 677916.0699999996
+    },
+    {
+      "month": "2010-01",
+      "rows": 21370,
+      "revenue": 533712.9799999954
+    },
+    {
+      "month": "2010-02",
+      "rows": 22954,
+      "revenue": 497937.56999999564
+    },
+    {
+      "month": "2010-03",
+      "rows": 31647,
+      "revenue": 665973.6700000007
+    },
+    {
+      "month": "2010-04",
+      "rows": 26719,
+      "revenue": 585127.4299999992
+    },
+    {
+      "month": "2010-05",
+      "rows": 28152,
+      "revenue": 592734.1299999971
+    },
+    {
+      "month": "2010-06",
+      "rows": 30595,
+      "revenue": 628809.3999999973
+    },
+    {
+      "month": "2010-07",
+      "rows": 26547,
+      "revenue": 581487.9599999966
+    },
+    {
+      "month": "2010-08",
+      "rows": 25948,
+      "revenue": 594561.169999999
+    },
+    {
+      "month": "2010-09",
+      "rows": 33997,
+      "revenue": 805544.8100000033
+    },
+    {
+      "month": "2010-10",
+      "rows": 48573,
+      "revenue": 1011556.7500000265
+    },
+    {
+      "month": "2010-11",
+      "rows": 58717,
+      "revenue": 1155978.390000034
+    },
+    {
+      "month": "2010-12",
+      "rows": 25569,
+      "revenue": 565199.5599999945
+    },
+    {
+      "month": "2011-01",
+      "rows": 20896,
+      "revenue": 562682.9099999971
+    },
+    {
+      "month": "2011-02",
+      "rows": 19630,
+      "revenue": 442293.58999999566
+    },
+    {
+      "month": "2011-03",
+      "rows": 26750,
+      "revenue": 583143.8499999954
+    },
+    {
+      "month": "2011-04",
+      "rows": 22345,
+      "revenue": 454440.87999999704
+    },
+    {
+      "month": "2011-05",
+      "rows": 27960,
+      "revenue": 659242.489999999
+    },
+    {
+      "month": "2011-06",
+      "rows": 26820,
+      "revenue": 653264.9199999961
+    },
+    {
+      "month": "2011-07",
+      "rows": 26474,
+      "revenue": 591603.7899999964
+    },
+    {
+      "month": "2011-08",
+      "rows": 26683,
+      "revenue": 635514.3799999983
+    },
+    {
+      "month": "2011-09",
+      "rows": 39510,
+      "revenue": 938752.6299999959
+    },
+    {
+      "month": "2011-10",
+      "rows": 48611,
+      "revenue": 1002326.5600000037
+    },
+    {
+      "month": "2011-11",
+      "rows": 62938,
+      "revenue": 1136534.0000000112
+    },
+    {
+      "month": "2011-12",
+      "rows": 16964,
+      "revenue": 512228.07999999815
+    }
+  ],
+  "countries": [
+    {
+      "country": "United Kingdom",
+      "count": 699608
+    },
+    {
+      "country": "Germany",
+      "count": 15787
+    },
+    {
+      "country": "EIRE",
+      "count": 15349
+    },
+    {
+      "country": "France",
+      "count": 13032
+    },
+    {
+      "country": "Netherlands",
+      "count": 4981
+    },
+    {
+      "country": "Spain",
+      "count": 3560
+    },
+    {
+      "country": "Switzerland",
+      "count": 2951
+    },
+    {
+      "country": "Belgium",
+      "count": 2911
+    },
+    {
+      "country": "Portugal",
+      "count": 2295
+    },
+    {
+      "country": "Australia",
+      "count": 1783
+    }
+  ],
+  "raw_missing_by_sheet": [
+    {
+      "source_sheet": "Year 2010-2011",
+      "rows": 541910,
+      "missing": 135080
+    },
+    {
+      "source_sheet": "Year 2009-2010",
+      "rows": 525461,
+      "missing": 107927
+    }
+  ],
+  "quantity_buckets": {
+    "11-100": 235915,
+    "1001-10000": 286,
+    "101-1000": 9509,
+    ">10000": 7,
+    "1-10": 530860
+  },
+  "cleaning": {
+    "started_at": "2026-12-08T01:14:52.291007+00:00",
+    "status": "ok",
+    "input_rows": 1067371,
+    "purchase_rows": 776577,
+    "return_rows": 17586,
+    "rules": [
+      {
+        "rule": "missing_customer_id",
+        "before": 1067371,
+        "removed": 243007,
+        "after": 824364
+      },
+      {
+        "rule": "invalid_types_or_required_fields",
+        "before": 824364,
+        "removed": 0,
+        "after": 824364
+      },
+      {
+        "rule": "nonpositive_price",
+        "before": 824364,
+        "removed": 71,
+        "after": 824293
+      },
+      {
+        "rule": "non_product_stock_code",
+        "before": 824293,
+        "removed": 3728,
+        "after": 820565
+      },
+      {
+        "rule": "invalid_quantity_sign",
+        "before": 820565,
+        "removed": 0,
+        "after": 820565
+      },
+      {
+        "rule": "exact_duplicates",
+        "before": 820565,
+        "removed": 26402,
+        "after": 794163
+      },
+      {
+        "rule": "cancellations_to_returns",
+        "before": 794163,
+        "removed": 17586,
+        "after": 776577
+      }
+    ],
+    "outlier_threshold_units": 10000,
+    "outlier_purchase_rows": 7,
+    "outlier_return_rows": 2,
+    "purchase_customers": 5852,
+    "max_purchase_quantity": 80995,
+    "min_return_quantity": -80995,
+    "seconds": 76.346,
+    "peak_tree_rss_mib": 5650.38,
+    "sample_interval_ms": 50
+  },
+  "splits": {
+    "test": {
+      "split": "test",
+      "observations": 4324,
+      "customers": 4324,
+      "churned": 2182,
+      "churn_rate": 0.5046253469010176,
+      "cutoffs": [
+        "2011-09-01"
+      ]
+    },
+    "validation": {
+      "split": "validation",
+      "observations": 8643,
+      "customers": 4446,
+      "churned": 5389,
+      "churn_rate": 0.6235103552007405,
+      "cutoffs": [
+        "2011-05-01",
+        "2011-06-01"
+      ]
+    },
+    "train": {
+      "split": "train",
+      "observations": 34223,
+      "customers": 4315,
+      "churned": 17832,
+      "churn_rate": 0.5210530929491862,
+      "cutoffs": [
+        "2010-03-01",
+        "2010-04-01",
+        "2010-05-01",
+        "2010-06-01",
+        "2010-07-01",
+        "2010-08-01",
+        "2010-09-01",
+        "2010-10-01",
+        "2010-11-01",
+        "2010-12-01",
+        "2011-01-01"
+      ]
+    }
+  },
+  "seconds": 11.328,
+  "peak_tree_rss_mib": 3261.17,
+  "sample_interval_ms": 50
+}

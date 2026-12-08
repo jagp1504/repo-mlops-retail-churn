@@ -1,0 +1,19 @@
+data:
+  url: https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip
+  sha256: 572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb
+  raw: data/raw/online_retail_ii.zip
+  parquet: data/processed/transactions.parquet
+  manifest: data/raw/manifest.json
+  expected_rows: 1067371
+  sheets: [Year 2009-2010, Year 2010-2011]
+download:
+  attempts: 3
+  backoff: 1.0
+  timeout: 60
+spark:
+  master: local[4]
+  driver_memory: 4g
+  shuffle_partitions: 8
+  app_name: retail-churn
+labels:
+  horizon_days: 90

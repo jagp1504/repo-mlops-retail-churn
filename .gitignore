@@ -1,0 +1,26 @@
+data/
+.venv/
+mlruns/
+*.parquet
+.env
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+build/
+dist/
+.idea/
+.vscode/
+
+# Notes privees et documents du cours : ne pas publier
+CODEX-HANDOFF.md
+enonce/
+dossier/dossier.html
+dossier/dossier_combine.html
+
+# Sorties generees a chaque execution
+reports/pytest.xml
+reports/validation.txt
+reports/spark_windows_probe.json

@@ -1,0 +1,8 @@
+*
+!Dockerfile.spark
+!requirements.txt
+!src/
+!src/**
+!configs/
+!configs/**
+**/__pycache__

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Dossier de conception - Jagpreet Singh</title>
+<style>
+  @page { size: Letter; margin: 2.5cm; }
+  body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.4; color: #000; }
+  h1 { font-size: 15pt; margin: 0 0 12px; }
+  h2 { font-size: 12pt; margin: 16px 0 5px; }
+  p { margin: 0 0 7px; }
+  ul { margin: 0 0 8px; padding-left: 22px; }
+  li { margin-bottom: 3px; }
+  .diag { margin: 6px 0; text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>Projet intégrateur – Dossier de conception</h1>
+
+<p><b>Titre :</b> Prédiction de l'attrition des clients d'un commerce en ligne</p>
+<p><b>Membre :</b> Jagpreet Singh (travail individuel)</p>
+
+<h2>Problématique</h2>
+<p>Pour un commerce en ligne, garder un client coûte moins cher que d'en trouver un nouveau. Le problème, c'est que l'entreprise remarque souvent trop tard qu'un client a arrêté d'acheter. Je veux prédire quels clients risquent de ne plus acheter dans les 90 prochains jours, pour que l'entreprise puisse agir avant (offre, rappel, promotion).</p>
+
+<h2>Objectifs</h2>
+<ul>
+  <li>Prédire si un client va acheter ou non dans les 90 prochains jours.</li>
+  <li>Automatiser l'extraction et la préparation des données avec Apache Spark.</li>
+  <li>Déployer le modèle avec une API et le surveiller en production.</li>
+  <li>Simuler la production en rejouant les transactions mois par mois, et détecter la dérive des données.</li>
+</ul>
+
+<h2>Sources de données</h2>
+<ul>
+  <li><b>UCI Machine Learning Repository – Online Retail II :</b> 1 067 371 transactions d'un détaillant en ligne du Royaume-Uni, de décembre 2009 à décembre 2011. Colonnes : facture, code produit, description, quantité, date, prix, numéro de client et pays. Fichier Excel. Licence CC BY 4.0.<br>https://archive.ics.uci.edu/dataset/502/online+retail+ii</li>
+</ul>
+
+<h2>Type de problème</h2>
+<p>Classification binaire (client actif ou client perdu dans les 90 prochains jours).</p>
+
+<h2>Modèles envisagés</h2>
+<ul>
+  <li>Régression logistique (modèle de référence)</li>
+  <li>Random Forest</li>
+  <li>Gradient Boosted Trees</li>
+</ul>
+
+<h2>Technologies</h2>
+<p>Python 3.12, Apache Spark (PySpark, Spark SQL, MLlib), Delta Lake, MLflow, Git/GitHub, DVC, FastAPI, Docker, GitHub Actions, Pytest, Prometheus, Grafana, Evidently.</p>
+<p><b>Extensions prévues (si le temps le permet) :</b> Kafka (rejeu des transactions en continu), Kubernetes (kind) et Helm, Trivy, SHAP, agent LLM local (Ollama, Qdrant).</p>
+
+<h2>Diagramme initial</h2>
+<div class="diag">
+<svg width="620" height="200" viewBox="0 0 620 200" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, Arial, sans-serif" font-size="12">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#000"/></marker></defs>
+  <g stroke="#000" fill="#fff">
+    <rect x="5" y="20" width="110" height="40"/>
+    <rect x="160" y="20" width="110" height="40"/>
+    <rect x="315" y="20" width="110" height="40"/>
+    <rect x="470" y="20" width="110" height="40"/>
+    <rect x="470" y="130" width="110" height="40"/>
+    <rect x="315" y="130" width="110" height="40"/>
+    <rect x="160" y="130" width="110" height="40"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="60" y="37">Source</text><text x="60" y="52" font-size="10">UCI Online Retail II</text>
+    <text x="215" y="37">Extraction</text><text x="215" y="52" font-size="10">Spark, données brutes</text>
+    <text x="370" y="37">Préparation</text><text x="370" y="52" font-size="10">Spark SQL, features</text>
+    <text x="525" y="37">Entraînement</text><text x="525" y="52" font-size="10">MLlib, MLflow</text>
+    <text x="525" y="147">Docker</text><text x="525" y="162" font-size="10">GitHub Actions</text>
+    <text x="370" y="147">API FastAPI</text><text x="370" y="162" font-size="10">prédictions</text>
+    <text x="215" y="147">Monitoring</text><text x="215" y="162" font-size="10">Grafana, Evidently</text>
+  </g>
+  <g stroke="#000" stroke-width="1.2" fill="none" marker-end="url(#a)">
+    <line x1="115" y1="40" x2="158" y2="40"/>
+    <line x1="270" y1="40" x2="313" y2="40"/>
+    <line x1="425" y1="40" x2="468" y2="40"/>
+    <line x1="525" y1="60" x2="525" y2="128"/>
+    <line x1="470" y1="150" x2="427" y2="150"/>
+    <line x1="315" y1="150" x2="272" y2="150"/>
+  </g>
+</svg>
+</div>
+
+</body>
+</html>

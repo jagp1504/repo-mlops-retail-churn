@@ -1,0 +1,14 @@
+{
+  "started_at": "2026-12-08T00:39:07.648527+00:00",
+  "status": "ok",
+  "manifest": {
+    "url": "https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip",
+    "sha256": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb",
+    "size": 45622418,
+    "downloaded_at": null,
+    "verified_at": "2026-12-08T00:39:08.680204+00:00"
+  },
+  "seconds": 1.107,
+  "peak_tree_rss_mib": 35.21,
+  "sample_interval_ms": 50
+}

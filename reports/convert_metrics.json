@@ -1,0 +1,18 @@
+{
+  "started_at": "2026-12-08T00:44:20.820375+00:00",
+  "status": "ok",
+  "rows_by_sheet": {
+    "Year 2009-2010": 525461,
+    "Year 2010-2011": 541910
+  },
+  "rows": 1067371,
+  "distinct_customers": 5942,
+  "date_min": "2009-12-01 07:45:00",
+  "date_max": "2011-12-09 12:50:00",
+  "missing_customer_id": 243007,
+  "missing_customer_id_pct": 22.766872999172733,
+  "cancellations": 19494,
+  "seconds": 226.076,
+  "peak_tree_rss_mib": 621.41,
+  "sample_interval_ms": 50
+}

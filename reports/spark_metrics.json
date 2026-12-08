@@ -1,0 +1,11 @@
+{
+  "started_at": "2026-12-08T00:52:45.816376+00:00",
+  "status": "ok",
+  "rows": 1067371,
+  "spark_version": "4.0.1",
+  "count_seconds": 9.56,
+  "delta_smoke_rows": 3,
+  "seconds": 76.685,
+  "peak_tree_rss_mib": 1229.84,
+  "sample_interval_ms": 50
+}

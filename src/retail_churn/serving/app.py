@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from retail_churn.logging_setup import configure_logging
+from retail_churn.serving.observability import RequestContextMiddleware, configure_serving_logging
 from retail_churn.serving.registry import load_champion
 from retail_churn.serving.schemas import PredictionRequest, PredictionResponse
 
@@ -36,7 +36,7 @@ def create_app(loader=load_champion, retry_initial=1.0, retry_max=30.0):
 
     @asynccontextmanager
     async def lifespan(app):
-        configure_logging()
+        configure_serving_logging()
         app.state.predictor = None
         log.info("service_started")
         # Never load inline: a slow or unreachable Registry must not block liveness.
@@ -51,10 +51,22 @@ def create_app(loader=load_champion, retry_initial=1.0, retry_max=30.0):
             log.info("service_stopped")
 
     app = FastAPI(title="Prediction du churn a 90 jours", lifespan=lifespan)
+    app.state.predictor = None
+
+    def loaded_version():
+        model = app.state.predictor
+        return model.info["model_version"] if model is not None else None
+
+    app.add_middleware(RequestContextMiddleware, model_version=loaded_version)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request, exc):
-        details = [{key: error[key] for key in ("loc", "msg", "type")} for error in exc.errors()]
+        errors = exc.errors()
+        # Field paths and error types only: values (and messages that may echo them) are never logged.
+        log.info("validation_rejected", extra={"context": {"errors": [
+            {"field": ".".join(str(part) for part in error["loc"][1:]) or "body", "type": error["type"]}
+            for error in errors]}})
+        details = [{key: error[key] for key in ("loc", "msg", "type")} for error in errors]
         return JSONResponse(status_code=422, content={"detail": details})
 
     def predictor():

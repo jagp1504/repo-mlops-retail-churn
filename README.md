@@ -1,8 +1,102 @@
 # Prediction de l'attrition des clients d'un commerce en ligne
 
-Etapes A, B et C : extraction verifiee, conversion UCI vers Parquet, Bronze/Silver Delta,
-qualite des donnees, exploration et snapshots clients avec labels d'inactivite a 90 jours.
-Les modeles MLlib et leur selection sont decrits dans reports/model_comparison.md.
+Projet integrateur MLOps (travail individuel). Pour un client actif a une date de coupure, le
+modele predit s'il n'achetera plus rien dans les 90 jours suivants (churn). Donnees publiques
+UCI Online Retail II (CC BY 4.0, 1 067 371 lignes, 2009-2011).
+
+Chaine complete : ZIP UCI -> Parquet -> Delta Bronze/Silver (Spark) -> features et labels sans
+fuite -> 3 familles MLlib suivies dans MLflow (PostgreSQL + MinIO) -> Registry (`champion`) ->
+export sans Spark -> API FastAPI conteneurisee -> Prometheus/Grafana -> derive Evidently ->
+promotion et rollback. DVC versionne les donnees ; GitHub Actions teste, construit et deploie.
+
+- Depot : https://github.com/jagp1504/repo-mlops-retail-churn
+- CI/CD : https://github.com/jagp1504/repo-mlops-retail-churn/actions
+- Rapport technique : `docs/rapport/rapport_technique.md` ; decisions : `docs/decisions.md`
+- Preuves : `reports/` (captures dans `reports/screenshots/`)
+
+## Etapes d'execution (machine propre, Windows PowerShell)
+
+Prerequis : Git, Python >= 3.12, Docker Desktop (8 Go / 4 CPU), environ 15 Go libres.
+
+1. **Installation**
+
+   ```powershell
+   git clone https://github.com/jagp1504/repo-mlops-retail-churn.git
+   cd repo-mlops-retail-churn
+   python -m venv .venv
+   .venv\Scripts\python.exe -m pip install -r requirements-dev.txt -r requirements-dvc.txt -r requirements-serving.txt -r requirements-drift.txt
+   .venv\Scripts\python.exe tools/create_env.py      # secrets locaux aleatoires (.env, jamais versionne)
+   docker.exe build -f Dockerfile.spark -t mlops-retail-churn:spark-poc .
+   docker.exe build -f Dockerfile.training -t mlops-retail-churn:training .
+   docker.exe build -f Dockerfile.minio -t mlops-retail-churn:minio .
+   docker.exe build -f Dockerfile -t mlops-retail-churn:api .
+   ```
+
+2. **Pipeline reproductible (une commande)** : telechargement verifie, Bronze/Silver, features,
+   entrainement des 3 familles, selection sur validation, test unique, Registry, export servi.
+
+   ```powershell
+   .venv\Scripts\python.exe -m dvc repro
+   .venv\Scripts\python.exe -m dvc status         # attendu : Data and pipelines are up to date.
+   ```
+
+3. **Service de prediction**
+
+   ```powershell
+   docker.exe compose --profile serving up -d --wait
+   .venv\Scripts\python.exe tools/smoke_api.py   # /health/live, /health/ready, /model-info, /predict, 422
+   ```
+
+   API : http://localhost:8000/docs ; MLflow : http://localhost:5000 (ports dans `.env`).
+
+4. **Surveillance** (Prometheus http://localhost:9090, Grafana http://localhost:3000, utilisateur
+   `admin`, mot de passe `GRAFANA_ADMIN_PASSWORD` dans `.env`)
+
+   ```powershell
+   docker.exe compose --profile serving --profile monitoring up -d --wait
+   docker.exe run --rm --memory=4g --entrypoint python --mount "type=bind,source=${PWD}/src,target=/app/src,readonly" --mount "type=bind,source=${PWD}/tools,target=/app/tools,readonly" --mount "type=bind,source=${PWD}/configs,target=/app/configs,readonly" --mount "type=bind,source=${PWD}/data,target=/app/data" --mount "type=bind,source=${PWD}/reports,target=/app/reports" mlops-retail-churn:training tools/export_monitoring_data.py
+   .venv\Scripts\python.exe tools/load_test.py --scale 0.25    # trafic de validation + 5 % d'entrees invalides
+   ```
+
+   (Arreter `serving` et `monitoring` avant la commande Spark si la memoire est juste.)
+
+5. **Derive des donnees** (reference = train, recent = validation, + 4 simulations controlees)
+
+   ```powershell
+   $env:PYTHONPATH = "src"; .venv\Scripts\python.exe tools/drift_report.py
+   ```
+
+   Rapports HTML Evidently dans `reports/drift/`, synthese `reports/drift/drift_summary.json`.
+
+6. **Promotion et rollback du modele** (Registry `retail-churn-api`, alias `champion`)
+
+   ```powershell
+   # Une fois : enregistrer le candidat rf_0 (deja entraine) comme challenger, parite sur validation
+   docker.exe compose stop api prometheus grafana
+   docker.exe run --rm --memory=4g --network retail-churn_default --env MLFLOW_TRACKING_URI=http://mlflow:5000 --entrypoint python --mount "type=bind,source=${PWD}/src,target=/app/src,readonly" --mount "type=bind,source=${PWD}/tools,target=/app/tools,readonly" --mount "type=bind,source=${PWD}/configs,target=/app/configs,readonly" --mount "type=bind,source=${PWD}/data,target=/app/data" --mount "type=bind,source=${PWD}/reports,target=/app/reports" mlops-retail-churn:training tools/publish_challenger.py
+   docker.exe compose --profile serving --profile monitoring up -d --wait
+   .venv\Scripts\python.exe tools/rollback.py --to 2      # promouvoir le challenger (version 2)
+   .venv\Scripts\python.exe tools/rollback.py --rollback  # revenir au champion precedent
+   ```
+
+7. **Tests et CI/CD** : la CI GitHub (Ruff, 130+ tests, couverture >= 70 %, Registry et API
+   isoles, smoke HTTP) s'execute a chaque push ; la CD publie l'image sur GHCR apres une CI
+   reussie sur `main` et la deploie dans un environnement de test temporaire.
+
+   ```powershell
+   .venv\Scripts\python.exe tools/ci_pipeline.py      # meme pipeline en local (Docker)
+   ```
+
+### Demonstration (5 minutes)
+
+1. `dvc status` : pipeline a jour ; MLflow : runs, Registry et alias `champion`.
+2. `POST /predict` avec `docs/examples/predict.json`, puis une entree invalide -> 422 clair.
+3. Grafana pendant `tools/load_test.py --scale 0.25` : trafic, latence, erreurs, predictions.
+4. `tools/drift_report.py` : alerte de derive, et performance du modele qui ne baisse pas.
+5. `tools/rollback.py --to 2` puis `--rollback` : `/model-info` change puis revient.
+6. GitHub Actions : derniere CI et CD reussies.
+
+## Details par etape
 
 ## Installation
 
@@ -23,7 +117,7 @@ docker.exe build -f Dockerfile.spark -t mlops-retail-churn:spark-poc .
 Le ZIP valide est reutilise sans HTTP. Un checksum incorrect declenche une erreur.
 Pour le fichier deja present lors de la premiere execution, downloaded_at:null indique
 que la date du telechargement initial est inconnue ; verified_at donne la date de verification.
-Les donnees et les tables Delta restent dans data/, hors Git. Leur versionnage DVC viendra ensuite.
+Les donnees et les tables Delta restent dans data/, hors Git ; elles sont versionnees par DVC.
 
 ## Preuve de concept et Data Engineering
 

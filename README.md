@@ -120,3 +120,78 @@ figes, sans recalculer de predictions. tools/verify_tracking.py controle les run
 les metriques et l'alias depuis l'API. tools/verify_model_artifacts.py s'execute dans
 l'image de modelisation avec MLFLOW_TRACKING_URI et les dossiers data/reports montes :
 il compare tous les fichiers du champion sans demarrer Spark.
+
+
+## API legere et verification CI (etape D)
+
+L'API charge `models:/retail-churn-api@champion` depuis le Registry MLflow.
+Elle utilise un export Python de la foret choisie, sans Java ni Spark au service.
+Le modele d'origine `retail-churn` reste conserve. Aucune nouvelle selection,
+aucun reentrainement ni nouvelle evaluation du vrai test n'est effectue par l'export.
+
+Apres les constructions precedentes et la publication du champion :
+
+```powershell
+docker.exe build -f Dockerfile -t mlops-retail-churn:api .
+.venv\Scripts\python.exe tools/prepare_serving.py
+docker.exe compose --profile serving up -d api
+.venv\Scripts\python.exe tools/smoke_api.py
+```
+
+`prepare_serving.py` telecharge le champion, arrete le suivi et l'API avant
+la comparaison Spark sur 512 observations de validation, puis publie l'export.
+La promotion exige une erreur maximale <= 1e-12 et des classes identiques.
+L'export peut etre reutilise ; le Registry d'entrainement et son alias sont preserves.
+Les preuves sont dans `reports/serving_parity_metrics.json` et
+`reports/serving_registry_metrics.json`.
+
+L'API ecoute sur localhost:8000 : `GET /health`, `GET /model-info` et
+`POST /predict`. Le corps exemple est `docs/examples/predict.json`.
+Les 19 features sont obligatoires ; les valeurs negatives, non finies,
+types incorrects et fenetres non cumulatives sont refuses (422).
+Un modele indisponible produit 503 ; les erreurs ne revelent pas de secrets.
+
+```powershell
+Invoke-RestMethod -Uri http://localhost:8000/predict -Method Post -ContentType application/json -InFile docs/examples/predict.json
+.venv\Scripts\python.exe tools/ci_pipeline.py
+```
+
+La CI construit les images sequentiellement, execute Ruff et tous les tests
+avec un seuil de couverture de 70 %, puis ajuste une petite foret sur 10 000
+lignes synthetiques, verifie l'export et l'enregistre dans un Registry isole
+PostgreSQL/MinIO. Un vrai appel HTTP valide ensuite l'API.
+Les tests utilisent des dossiers temporaires ; seuls `data/ci` et `reports/ci`
+sont montes dans les conteneurs CI, jamais les donnees ou modeles du projet.
+Les services CI sont supprimes en fin d'execution, sans toucher aux volumes
+persistants du suivi principal. Les preuves locales restent dans `reports/ci`.
+`--skip-build` est reserve aux images reconstruites depuis les fichiers courants.
+Le workflow GitHub publie les rapports comme artefacts, meme en cas d'echec.
+Une execution locale ne constitue pas une preuve d'execution GitHub Actions.
+
+
+## Livraison continue : environnement de test temporaire
+
+Apres une CI reussie sur un push de `main`, le workflow CD construit l'API et
+la publie sur GHCR, avec un tag lie au commit et `latest`. Un second job Ubuntu
+recupere uniquement l'artefact synthetique de cette execution CI et telecharge
+l'image publiee **par digest SHA256**. Il ne reconstruit pas l'API et n'entraine
+aucun modele. Il enregistre le pyfunc synthetique dans PostgreSQL/MinIO/MLflow
+temporaires, puis verifie `/health`, `/model-info`, `/predict` et le refus 422.
+L'identifiant de l'image utilisee par le conteneur doit correspondre a celui
+de l'image telechargee. Les resultats sont conserves dans l'artefact `preuves-cd`.
+
+La fixture passe dans une archive ZIP aux chemins stables ; elle contient
+uniquement l'export synthetique, sa provenance, sa preuve de parite et un exemple
+de requete. Les donnees et le champion reels ne sont pas transmis a GitHub.
+Le jeton automatique `GITHUB_TOKEN` dispose seulement des droits utiles a chaque
+job. Aucun serveur SSH, secret de serveur ou runner personnel n'est requis.
+
+Ce deploiement est un environnement de verification temporaire : le service
+est arrete a la fin du job, meme en cas d'echec. Il ne fournit pas d'URL publique
+permanente. L'API locale reste disponible pour la demonstration interactive.
+Le maintien d'un service public et du monitoring releve d'une decision ulterieure.
+
+La validation locale reproduit telechargement par digest, restauration de
+l'archive dans un dossier vide et smoke HTTP avec un registre Docker temporaire
+sur localhost. Elle ne prouve pas une publication GHCR ou une execution Actions.
+Voir `reports/step_d_validation.md` pour les resultats effectivement observes.

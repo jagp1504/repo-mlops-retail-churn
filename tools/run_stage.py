@@ -47,10 +47,10 @@ def main():
         run([PYTHON, "-m", "retail_churn.poc", "--stage", stage],
             env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
     elif stage == "prepare":
-        run([DOCKER, "compose", "stop"])
+        run([DOCKER, "compose", "--profile", "serving", "stop"])
         container("retail_churn.data_engineering")
     elif stage == "train":
-        run([DOCKER, "compose", "stop"])
+        run([DOCKER, "compose", "--profile", "serving", "stop"])
         git = shutil.which("git.exe") or shutil.which("git")
         if not git:
             raise RuntimeError("Git executable unavailable")

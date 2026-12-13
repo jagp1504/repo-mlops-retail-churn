@@ -18,3 +18,7 @@ testpaths = ["tests"]
 [tool.ruff]
 target-version = "py312"
 line-length = 100
+
+[tool.ruff.lint]
+# Windows Docker bind mounts mark Python modules executable. They run via Python.
+ignore = ["EXE002"]

@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests, couverture et smoke test sur 10000 observations synthetiques
+        run: python3 tools/ci_pipeline.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preuves-ci
+          path: |
+            reports/ci/coverage.xml
+            reports/ci/coverage.json
+            reports/ci/step_d_pytest.xml
+            reports/ci/ci_*metrics.json
+            reports/ci/local_ci_metrics.json
+            reports/ci/serving_registry_metrics.json
+          if-no-files-found: warn
+      - name: Conserver le modele synthetique verifie pour le deploiement
+        uses: actions/upload-artifact@v4
+        with:
+          name: fixture-serving-ci
+          retention-days: 7
+          if-no-files-found: error
+          path: reports/ci/deployment_fixture.zip

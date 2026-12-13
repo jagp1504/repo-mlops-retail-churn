@@ -1,0 +1,85 @@
+name: CD
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        id: build
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: |
+            ghcr.io/jagp1504/repo-mlops-retail-churn:sha-${{ github.event.workflow_run.head_sha }}
+            ghcr.io/jagp1504/repo-mlops-retail-churn:latest
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: test
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Recuperer uniquement le modele synthetique de la CI reussie
+        uses: actions/download-artifact@v4
+        with:
+          name: fixture-serving-ci
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: reports/ci
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Restaurer les chemins du modele synthetique
+        run: python3 -m zipfile -e reports/ci/deployment_fixture.zip .
+      - name: Deployer temporairement l'image publiee et verifier l'API
+        env:
+          IMAGE: ghcr.io/jagp1504/repo-mlops-retail-churn@${{ needs.publish.outputs.digest }}
+        run: python3 tools/deploy_ci.py --image "$IMAGE"
+      - name: Conserver les preuves du deploiement temporaire
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preuves-cd
+          path: |
+            reports/ci/cd_smoke_metrics.json
+            reports/ci/cd_deployment_metrics.json
+          if-no-files-found: warn
+      - name: Nettoyer les services temporaires
+        if: always()
+        run: |
+          if [ -f .env.ci ]; then
+            docker compose --project-name retail-churn-ci --env-file .env.ci -f docker-compose.ci.yml down
+          fi

@@ -1,0 +1,9 @@
+{
+  "model_name": "retail-churn-api",
+  "model_version": "1",
+  "alias": "champion",
+  "source_model_name": "retail-churn",
+  "source_model_version": "1",
+  "source_run_id": "8503653b20454ea1a7114b626614a6b4",
+  "forest_sha256": "9c1b3121437de2ea04a6c72a16d5890b312234d3b337ccf3a48dec2c7581140c"
+}

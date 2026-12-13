@@ -33,3 +33,8 @@ reports/notebook_preview*.png
 reports/step_c_pytest.xml
 reports/*test_receipt*.json
 reports/*pytest*.xml
+
+.env.ci
+reports/coverage.*
+reports/.coverage*
+reports/ci/

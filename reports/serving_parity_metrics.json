@@ -1,0 +1,8 @@
+{
+  "forest_sha256": "9c1b3121437de2ea04a6c72a16d5890b312234d3b337ccf3a48dec2c7581140c",
+  "split": "validation",
+  "rows": 512,
+  "max_probability_error": 2.220446049250313e-16,
+  "labels_identical": true,
+  "test_not_scored": true
+}

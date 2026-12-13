@@ -12,3 +12,14 @@
 !Dockerfile.training
 !Dockerfile.minio
 !requirements-tracking.txt
+
+!Dockerfile
+!requirements-serving.txt
+
+!Dockerfile.test
+!requirements-test.txt
+!tests/
+!tests/**
+!tools/**
+!pyproject.toml
+**/__pycache__

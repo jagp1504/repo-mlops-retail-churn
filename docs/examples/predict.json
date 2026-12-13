@@ -1,0 +1,23 @@
+{
+  "features": {
+    "recency_days": 30,
+    "tenure_days": 365,
+    "frequency_lifetime": 24,
+    "distinct_products": 5,
+    "frequency_30d": 1,
+    "monetary_30d": 100.0,
+    "frequency_90d": 3,
+    "monetary_90d": 300.0,
+    "frequency_180d": 6,
+    "monetary_180d": 600.0,
+    "frequency_365d": 12,
+    "monetary_365d": 1200.0,
+    "monetary_previous_90d": 200.0,
+    "mean_days_between_purchases": 30.0,
+    "std_days_between_purchases": 10.0,
+    "avg_basket_value": 100.0,
+    "return_ratio": 0.05,
+    "is_uk": 1,
+    "monetary_trend_90d": 0.5
+  }
+}

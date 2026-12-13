@@ -1,0 +1,51 @@
+name: retail-churn-ci
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mlflow
+      POSTGRES_DB: mlflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?CI secrets required}
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mlflow -d mlflow"]
+      interval: 3s
+      retries: 30
+  minio:
+    image: mlops-retail-churn:minio
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?CI secrets required}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?CI secrets required}
+    mem_limit: 512m
+  mlflow:
+    image: mlops-retail-churn:training
+    entrypoint: ["python", "tools/start_tracking.py"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      MLFLOW_S3_ENDPOINT_URL: http://minio:9000
+    mem_limit: 1g
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health',timeout=3)"]
+      interval: 5s
+      retries: 30
+  api:
+    image: ${API_IMAGE:-mlops-retail-churn:api}
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MODEL_NAME: retail-churn-api-ci
+    ports: ["127.0.0.1:18000:8000"]
+    mem_limit: 512m
+    depends_on:
+      mlflow:
+        condition: service_healthy

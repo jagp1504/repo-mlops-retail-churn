@@ -175,3 +175,74 @@ recu de test, ni les resultats figes des modeles appris. Les observations sont
 verifiees identiques. Le test est une seule coupure (2011-09-01, 4324 observations).
 Le Registry contient actuellement une seule version apprise ; au moins deux
 versions apprises seront necessaires pour demontrer le rollback a l'etape F.
+
+
+## Service sans Spark et preparation reproductible (etape D)
+
+La foret Spark 4 choisie est exportee en MLflow pyfunc dans un second modele
+Registry, `retail-churn-api`. Le modele original `retail-churn` reste intact.
+Le runtime API ne contient ni Spark ni JVM : cela reduit sa memoire et son
+temps de demarrage. Le chargement se fait toujours depuis le Registry.
+Le contrat accepte exactement les 19 features, puis normalise leurs types
+en double pour la signature MLflow apres validation stricte de la requete.
+
+L'export prend uniquement en charge un VectorAssembler suivi d'une foret
+binaire Spark 4, avec splits continus, poids egaux et seuils de classes par
+defaut. Les autres pipelines echouent explicitement. Les probabilites sont
+les moyennes des distributions normalisees des feuilles ; le test <= des
+branches conserve la semantique Spark. La parite est controlee uniquement
+sur validation, a 1e-12 pres, avec classes identiques avant promotion.
+Ce choix reste lie au format de persistance Spark 4 et doit etre revalide
+avant une migration de version ou de famille de modele.
+
+`python tools/prepare_serving.py` orchestre telechargement, arret des services,
+conversion, parite Spark, redemarrage du suivi et publication idempotente.
+Le runner DVC arrete aussi explicitement le profil serving avant Spark.
+Un changement de ce runner invalide ses dependances DVC : `dvc status` peut
+donc annoncer des etapes modifiees, meme si les donnees restent identiques.
+Ne pas lancer une reproduction forcee ni effacer les recus pour masquer
+cet etat ; examiner le protocole avant toute nouvelle experience de test.
+
+## Tests d'orchestration et isolation CI
+
+Les tests d'integration executent les vrais controleurs Bronze/Silver/features,
+puis ajustement, selection, evaluation et publication sur des donnees temporaires
+synthetiques. Ils verifient la reconciliation des rejets, la stabilite des
+snapshots, la meme population de validation, les metriques de test uniquement
+sur le gagnant, la conservation du recu et l'idempotence du Registry.
+Les services reseau sont testes separement avec PostgreSQL/MinIO et une API HTTP.
+Le seuil reste 70 % pour tous les modules retail_churn, sans exclusion.
+Les jeux train/validation/test des tests sont exclusivement synthetiques ;
+ils n'accedent jamais au holdout reel ni a son recu.
+
+
+## Cible CD choisie : runner GitHub temporaire
+
+L'environnement temporaire GitHub a ete choisi pour l'etape D. La CI reste sur
+des runners Ubuntu heberges ; aucun runner public n'est installe sur le poste
+personnel. Le CD ne s'execute qu'apres la reussite de CI pour un push de main
+du meme depot. Le checkout et l'artefact sont lies respectivement au SHA et
+a l'identifiant exacts de cette execution reussie.
+
+La publication utilise GHCR. Le job de test telecharge le digest retourne par
+la publication, puis compare l'identifiant de l'image a celui du conteneur
+effectivement lance. Les tags restent pratiques pour la consultation, mais ne
+servent pas de reference mutable au test de deploiement.
+Seules les images de support sont construites dans ce job ; ni reconstruction
+de l'API, ni entrainement, ni consultation des donnees reelles.
+
+Le modele synthetique verifie en CI est archive avec des chemins relatifs
+explicites. Le deploiement recalcule l'empreinte de forest.json et exige la
+preuve de parite sur 10 000 lignes avant publication dans le Registry temporaire.
+Un test controle le contenu exact de l'archive et l'exclusion des autres fichiers.
+Les services sont nettoyes par le controleur et par une etape always du workflow.
+Les preuves JSON precisent le registre, le digest, l'identite de l'image et
+la nature locale ou GitHub de l'execution. Une validation locale par registre
+localhost est distincte d'une publication GHCR et d'une preuve Actions distante.
+
+Limite assumee : le service ne survit pas a la fin du job et n'est pas une URL
+de demonstration permanente. Les observations durables et la supervision seront
+traitees dans les etapes suivantes, apres revue de D.
+
+References : [artefacts entre executions](https://github.com/actions/download-artifact),
+[declencheur workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run).

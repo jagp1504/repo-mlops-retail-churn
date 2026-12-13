@@ -58,6 +58,22 @@ services:
       interval: 5s
       timeout: 4s
       retries: 30
+  api:
+    image: ${API_IMAGE:-mlops-retail-churn:api}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: [serving]
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MODEL_NAME: ${MODEL_NAME:-retail-churn-api}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    mem_limit: 512m
+    cpus: 1.0
+    depends_on:
+      mlflow:
+        condition: service_healthy
 volumes:
   postgres-data:
   minio-data:

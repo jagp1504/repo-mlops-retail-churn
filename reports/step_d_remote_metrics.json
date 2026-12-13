@@ -1,0 +1,35 @@
+{
+  "verified_commit": "859f1ca84e9950b106d13ed3f93037e9064ffe77",
+  "verification_date": "2026-12-13",
+  "ci": {
+    "run_id": 49128949783,
+    "url": "https://github.com/jagp1504/repo-mlops-retail-churn/actions/runs/49128949783",
+    "conclusion": "success",
+    "tests": 95,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "coverage_percent": 85.01440922190201,
+    "coverage_threshold_percent": 70,
+    "excluded_lines": 0,
+    "fixture_rows": 10000
+  },
+  "cd": {
+    "run_id": 49129878345,
+    "url": "https://github.com/jagp1504/repo-mlops-retail-churn/actions/runs/49129878345",
+    "conclusion": "success",
+    "temporary": true,
+    "image_reference": "ghcr.io/jagp1504/repo-mlops-retail-churn@sha256:fbc6d55093f9e5785278f41c5e9322276f4c370711df25a588c58e511828a9b7",
+    "expected_image_id": "sha256:fbc6d55093f9e5785278f41c5e9322276f4c370711df25a588c58e511828a9b7",
+    "served_image_id": "sha256:fbc6d55093f9e5785278f41c5e9322276f4c370711df25a588c58e511828a9b7",
+    "invalid_request_status": 422,
+    "prediction": {
+      "probability": 0.4925266394657964,
+      "label": 0,
+      "model_name": "retail-churn-api-ci",
+      "model_version": "1"
+    }
+  },
+  "real_holdout_receipt_sha256": "00ff952984c2cba3c6fc3294dbbe7f9d4efcc338f984aa6c8dc53d7185546bf4",
+  "real_holdout_receipt_unchanged": true
+}

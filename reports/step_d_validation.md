@@ -1,7 +1,7 @@
 # Validation locale de l'etape D - 13 decembre 2026
 
-Le pipeline CI local a reussi. Cette verification ne constitue pas une execution
-GitHub Actions : les modifications D ne sont ni commitees ni poussees.
+Les verifications locales ci-dessous ont precede le commit D. La validation
+distante est maintenant terminee ; ses resultats et liens figurent dans la derniere section.
 
 | Controle | Resultat mesure |
 |---|---|
@@ -65,11 +65,37 @@ Les preuves locales sont `reports/ci/cd_deployment_metrics.json` et
 `reports/ci/cd_smoke_metrics.json`. Aucun test, entrainement ou modele reel
 n'a ete utilise pour ce deploiement. Le recu du vrai test reste identique.
 
-## Limites et prochaine validation
+## Validation distante GitHub Actions : terminee
 
-Le workflow CD est pret pour la cible temporaire choisie. Aucune image n'a
-encore ete publiee sur GHCR et aucune execution GitHub Actions n'a eu lieu.
-Ces verifications distantes requierent l'autorisation de commit/push des
-changements D. Leur resultat et leurs URL devront etre notes apres execution.
-La cible temporaire n'offre pas d'URL publique permanente.
-Les etapes E, F et G restent hors du perimetre de cette session.
+Commit de code verifie : `859f1ca84e9950b106d13ed3f93037e9064ffe77`.
+
+- [CI reussie](https://github.com/jagp1504/repo-mlops-retail-churn/actions/runs/49128949783) : **95 tests reussis**,
+  aucune erreur, aucun echec et aucun test ignore ; couverture **85.01 %**
+  sur 1 041 instructions, seuil conserve a 70 %, aucune ligne exclue.
+- La CI a verifie 10 000 observations synthetiques, une parite exacte des
+  probabilites et classes, le Registry PostgreSQL/MinIO isole et le smoke HTTP.
+- [CD reussie](https://github.com/jagp1504/repo-mlops-retail-churn/actions/runs/49129878345) : image publiee sur GHCR, tiree par digest,
+  fixture de cette CI restauree, publication MLflow et smoke HTTP reussis.
+  Le conteneur utilise exactement l'identifiant de l'image telechargee.
+  Le refus 422 et le nettoyage automatique ont ete executes avec succes.
+
+Image publiee : `ghcr.io/jagp1504/repo-mlops-retail-churn@sha256:fbc6d55093f9e5785278f41c5e9322276f4c370711df25a588c58e511828a9b7`.
+
+Les artefacts `preuves-ci`, `fixture-serving-ci` et `preuves-cd` sont rattaches
+aux executions ci-dessus. La synthese machine est dans
+`reports/step_d_remote_metrics.json`. Captures reelles :
+`reports/screenshots/github_ci_step_d.png` et `github_cd_step_d.png`.
+Le recu du vrai test conserve son SHA256 ; aucun reentrainement ou nouveau
+scoring du vrai holdout n'a ete effectue.
+
+## Limites et suite
+
+L'environnement de test GitHub est temporaire et s'arrete a la fin du job :
+il ne constitue pas une URL publique permanente. L'API locale du vrai champion
+reste disponible. Les changements de dependances DVC documentes plus haut
+n'ont pas ete masques par une reproduction.
+L'etape D est validee. Les etapes E, F et G attendent une revue et une nouvelle
+instruction de l'utilisateur.
+Les annotations Actions signalent la depreciation du runtime Node 20 de
+certains tags d'actions ; GitHub les a executes avec Node 24. Les jobs ont
+reussi. Une mise a jour des tags pourra etre traitee lors de la maintenance.

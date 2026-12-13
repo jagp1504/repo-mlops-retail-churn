@@ -195,3 +195,8 @@ La validation locale reproduit telechargement par digest, restauration de
 l'archive dans un dossier vide et smoke HTTP avec un registre Docker temporaire
 sur localhost. Elle ne prouve pas une publication GHCR ou une execution Actions.
 Voir `reports/step_d_validation.md` pour les resultats effectivement observes.
+
+Validation distante de l'etape D : [CI reussie](https://github.com/jagp1504/repo-mlops-retail-churn/actions/runs/49128949783)
+(95 tests, 85.01 % de couverture) et
+[CD temporaire reussie](https://github.com/jagp1504/repo-mlops-retail-churn/actions/runs/49129878345).
+Les captures et le digest publie sont references dans `reports/step_d_validation.md`.

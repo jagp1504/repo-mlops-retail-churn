@@ -64,6 +64,8 @@ services:
       context: .
       dockerfile: Dockerfile
     profiles: [serving]
+    # Restart only if the process exits; a Registry outage is handled in-process (readiness 503 + retries).
+    restart: unless-stopped
     environment:
       MLFLOW_TRACKING_URI: http://mlflow:5000
       MODEL_NAME: ${MODEL_NAME:-retail-churn-api}

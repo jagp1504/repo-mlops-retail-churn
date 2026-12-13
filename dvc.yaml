@@ -78,7 +78,8 @@ stages:
       - tools/run_stage.py
       - src/retail_churn/training/publish.py
       - src/retail_churn/training/artifacts.py
-      - docker-compose.yml
+      # docker-compose.yml is deliberately not a dependency: it only lays out services (API, monitoring);
+      # the tracking server is defined by Dockerfile.training, requirements-tracking.txt and start_tracking.py.
       - Dockerfile.training
       - requirements-tracking.txt
       - tools/start_tracking.py

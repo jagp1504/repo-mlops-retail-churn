@@ -5,4 +5,7 @@ COPY src/ ./src/
 COPY tests/ ./tests/
 COPY tools/ ./tools/
 COPY pyproject.toml ./
+# Contract tests read the API image definition and the published request example.
+COPY Dockerfile ./
+COPY docs/examples/ ./docs/examples/
 ENTRYPOINT ["python"]

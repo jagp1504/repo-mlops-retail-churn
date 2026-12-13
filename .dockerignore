@@ -22,4 +22,5 @@
 !tests/**
 !tools/**
 !pyproject.toml
+!docs/examples/predict.json
 **/__pycache__

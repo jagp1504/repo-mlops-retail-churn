@@ -17,6 +17,8 @@ def smoke(base, example, output):
             time.sleep(1)
     else:
         raise RuntimeError("API readiness timed out")
+    with urllib.request.urlopen(base + "/health/live", timeout=3) as response:
+        assert json.load(response) == {"status": "alive"}
     with urllib.request.urlopen(base + "/model-info", timeout=5) as response:
         info = json.load(response)
     body = json.loads(Path(example).read_text())

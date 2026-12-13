@@ -189,6 +189,30 @@ Limite : sur une machine propre, les snapshots Delta regeneres n'ont pas les mem
 octets (journal Delta horodate). Cette reconstruction est alors une nouvelle experience
 et doit etre traitee explicitement, sans effacer les recus de test.
 
+## Fiabilite de l'API (etape E1)
+
+Vivacite et disponibilite sont separees. `/health/live` indique seulement que le
+processus repond ; `/health/ready` exige le modele charge. Le HEALTHCHECK Docker
+utilise la disponibilite, et `restart: unless-stopped` ne relance le conteneur que si
+le processus s'arrete : une panne du Registry ne provoque donc pas de boucle de redemarrage.
+
+Une premiere version chargeait le modele une fois avant de servir. Le test de panne
+reel l'a refusee : le client MLflow reessaie lui-meme (7 essais, 120 s par defaut), le
+demarrage restait bloque et meme la vivacite etait injoignable. Le chargement se fait
+maintenant toujours en arriere-plan, avec un recul exponentiel plafonne a 30 s, et
+l'image limite le client MLflow (0 reessai, 30 s). Mesure reelle : vivacite pendant la
+panne, disponibilite 11,4 s apres le retour de MLflow, aucun redemarrage
+(`reports/e1_api_reliability_metrics.json`).
+
+Le contrat refuse aussi les clients hors population active, avec la meme definition
+qu'a l'entrainement : `frequency_365d >= 1` et `recency_days <= tenure_days`. Les
+42 866 observations train/validation reelles respectent ces regles (aucune exception).
+
+`docker-compose.yml` n'est plus une dependance DVC de `publish` : il decrit la
+disposition des services (API, puis monitoring). Le serveur de suivi est defini par
+`Dockerfile.training`, `requirements-tracking.txt` et `tools/start_tracking.py`,
+qui restent des dependances.
+
 ## Publication des artefacts sur une petite machine
 
 Les modeles ajustes sont publies fichier par fichier, de facon sequentielle,

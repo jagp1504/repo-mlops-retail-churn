@@ -36,6 +36,11 @@ class Features(BaseModel):
         amounts = [self.monetary_30d, self.monetary_90d, self.monetary_180d, self.monetary_365d]
         if counts != sorted(counts) or amounts != sorted(amounts):
             raise ValueError("Les cumuls doivent croitre avec la longueur de la fenetre")
+        # Same definition as the training population: at least one purchase in [cutoff - 365 d, cutoff).
+        if self.frequency_365d < 1:
+            raise ValueError("Population active : au moins un achat dans les 365 jours avant la coupure")
+        if self.recency_days > self.tenure_days:
+            raise ValueError("Population active : le dernier achat ne peut pas preceder le premier")
         return self
 
 

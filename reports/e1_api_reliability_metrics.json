@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-13",
+  "environment": "local Docker Compose, real MLflow Registry (retail-churn-api@champion)",
+  "scenario": "MLflow stopped, API container restarted, MLflow started again 20 s later",
+  "first_attempt_inline_design": {
+    "status": "rejected",
+    "observed": "liveness unreachable during the outage (connection refused): the inline Registry call blocked startup behind MLflow client retries (default 7 retries, 120 s timeout)"
+  },
+  "background_loading_design": {
+    "liveness_seconds_after_container_restart": 11.0,
+    "during_outage": {"health_live": 200, "health_ready": 503, "model_info": 503, "container_restarts": 0},
+    "logged_failures": [
+      {"attempt": 1, "error_type": "MlflowException", "retry_in_seconds": 1.0},
+      {"attempt": 2, "error_type": "MlflowException", "retry_in_seconds": 2.0},
+      {"attempt": 3, "error_type": "MlflowException", "retry_in_seconds": 4.0}
+    ],
+    "loaded_on_attempt": 4,
+    "ready_seconds_after_mlflow_start": 11.4,
+    "container_restarts_total": 0,
+    "served_model": {"model_name": "retail-churn-api", "model_version": "1", "source_model_version": "1"}
+  },
+  "mlflow_client_settings": {"MLFLOW_HTTP_REQUEST_MAX_RETRIES": 0, "MLFLOW_HTTP_REQUEST_TIMEOUT": 30},
+  "smoke_after_recovery": {"synthetic_example": "docs/examples/predict.json", "probability": 0.2710854122254987, "label": 0, "invalid_request_status": 422}
+}

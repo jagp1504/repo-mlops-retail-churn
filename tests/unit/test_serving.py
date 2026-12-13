@@ -1,3 +1,7 @@
+import threading
+import time
+from contextlib import contextmanager
+from pathlib import Path
 from unittest.mock import Mock
 
 import pandas as pd
@@ -8,9 +12,15 @@ from retail_churn.serving.app import create_app
 from retail_churn.serving.forest import Forest
 from retail_churn.serving.schemas import Features
 
+COUNTS = {"recency_days", "tenure_days", "frequency_lifetime", "distinct_products", "frequency_30d",
+          "frequency_90d", "frequency_180d", "frequency_365d", "is_uk"}
+
 
 def payload():
-    return {"features": {name: 0 if name in {"recency_days", "tenure_days", "frequency_lifetime", "distinct_products", "frequency_30d", "frequency_90d", "frequency_180d", "frequency_365d", "is_uk"} else 0.0 for name in Features.model_fields}}
+    """Smallest valid active customer: one purchase inside the last 365 days."""
+    features = {name: 0 if name in COUNTS else 0.0 for name in Features.model_fields}
+    features.update(frequency_365d=1, frequency_lifetime=1)
+    return {"features": features}
 
 
 def predictor():
@@ -20,9 +30,24 @@ def predictor():
     return model
 
 
+def wait_ready(client, seconds=5):
+    deadline = time.monotonic() + seconds
+    while client.get("/health/ready").status_code != 200:
+        assert time.monotonic() < deadline, "model never became ready"
+        time.sleep(0.01)
+
+
+@contextmanager
+def ready_client(loader, **options):
+    """The model loads in the background; tests needing it wait for readiness first."""
+    with TestClient(create_app(loader, **options)) as client:
+        wait_ready(client)
+        yield client
+
+
 def test_health_info_and_prediction_include_resolved_model_version():
     model = predictor()
-    with TestClient(create_app(lambda: model)) as client:
+    with ready_client(lambda: model) as client:
         assert client.get("/health").status_code == 200
         assert client.get("/model-info").json()["model_version"] == "1"
         response = client.post("/predict", json=payload())
@@ -41,7 +66,7 @@ def test_invalid_features_return_clear_422(field, value):
 
 
 def test_missing_extra_and_inconsistent_windows_are_rejected():
-    with TestClient(create_app(predictor)) as client:
+    with ready_client(predictor) as client:
         body = payload(); del body["features"]["recency_days"]
         assert client.post("/predict", json=body).status_code == 422
         body = payload(); body["features"]["churn"] = 1
@@ -50,6 +75,97 @@ def test_missing_extra_and_inconsistent_windows_are_rejected():
         assert client.post("/predict", json=body).status_code == 422
         body = payload(); body["features"]["monetary_trend_90d"] = -0.5
         assert client.post("/predict", json=body).status_code == 200
+
+
+@pytest.mark.parametrize("changes", [
+    {"frequency_365d": 0, "frequency_lifetime": 0},   # no purchase in 365 days: outside the active population
+    {"frequency_365d": 0},                            # lifetime purchase but none in the active window
+    {"recency_days": 40, "tenure_days": 39},          # last purchase cannot precede the first one
+])
+def test_customers_outside_the_active_population_are_rejected(changes):
+    body = payload(); body["features"].update(changes)
+    with TestClient(create_app(predictor)) as client:
+        response = client.post("/predict", json=body)
+        assert response.status_code == 422
+        assert "Population active" in response.text
+
+
+def test_published_example_is_a_valid_active_customer():
+    import json
+
+    example = json.loads((Path(__file__).resolve().parents[2] / "docs/examples/predict.json").read_text())
+    with ready_client(predictor) as client:
+        assert client.post("/predict", json=example).status_code == 200
+
+
+def test_liveness_is_independent_of_model_readiness():
+    def unavailable():
+        raise RuntimeError("registry down")
+    with TestClient(create_app(unavailable, retry_initial=60)) as client:
+        assert client.get("/health/live").status_code == 200
+        assert client.get("/health/ready").status_code == 503
+        assert client.get("/health").status_code == 503
+
+
+def json_events(text):
+    import json
+
+    return [json.loads(line) for line in text.splitlines() if line.startswith("{")]
+
+
+def test_registry_outage_recovers_without_restart_and_logs_safely(capsys):
+    model, attempts = predictor(), []
+
+    def flaky():
+        attempts.append(1)
+        if len(attempts) < 3:
+            raise ConnectionError("http://user:secret@registry private details")
+        return model
+
+    with ready_client(flaky, retry_initial=0.01, retry_max=0.02) as client:
+        ready = client.get("/health/ready").json()
+        assert ready == {"status": "ready", "model_version": "1"}
+        assert client.post("/predict", json=payload()).status_code == 200
+    output = capsys.readouterr().out
+    events = json_events(output)
+    failures = [e for e in events if e["event"] == "model_load_failed"]
+    assert [e["context"]["attempt"] for e in failures] == [1, 2]
+    assert all(e["context"]["error_type"] == "ConnectionError" for e in failures)
+    assert all(e["level"] == "ERROR" for e in failures)
+    loaded = next(e for e in events if e["event"] == "model_loaded")
+    assert loaded["context"]["attempt"] == 3 and loaded["context"]["model_version"] == "1"
+    assert "secret" not in output and "private" not in output
+    assert events[-1]["event"] == "service_stopped"
+
+
+def test_slow_registry_never_blocks_liveness():
+    """Real outage finding: an inline load blocked startup, so even liveness was unreachable."""
+    release = threading.Event()
+    model = predictor()
+
+    def slow():
+        release.wait(10)
+        return model
+
+    try:
+        started = time.monotonic()
+        with TestClient(create_app(slow)) as client:
+            assert time.monotonic() - started < 2, "startup waited for the Registry"
+            assert client.get("/health/live").json() == {"status": "alive"}
+            assert client.get("/health/ready").status_code == 503
+            release.set()
+            wait_ready(client)
+            assert client.post("/predict", json=payload()).status_code == 200
+    finally:
+        release.set()
+
+
+def test_api_image_bounds_mlflow_client_retries():
+    """The service retries itself; MLflow's own HTTP retries must not hold one attempt for minutes."""
+    dockerfile = (Path(__file__).resolve().parents[2] / "Dockerfile").read_text()
+    assert "MLFLOW_HTTP_REQUEST_MAX_RETRIES=0" in dockerfile
+    assert "MLFLOW_HTTP_REQUEST_TIMEOUT=30" in dockerfile
+    assert "/health/ready" in dockerfile
 
 
 def test_nonfinite_values_return_json_422():
@@ -71,7 +187,7 @@ def test_registry_failure_is_unavailable_without_local_fallback():
 
 def test_prediction_failure_is_safe_503():
     model = predictor(); model.predict.side_effect = RuntimeError("private details")
-    with TestClient(create_app(lambda: model)) as client:
+    with ready_client(lambda: model) as client:
         response = client.post("/predict", json=payload())
         assert response.status_code == 503
         assert "private" not in response.text

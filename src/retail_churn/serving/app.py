@@ -1,4 +1,6 @@
 """Validated FastAPI inference backed exclusively by the MLflow Registry."""
+import asyncio
+import contextlib
 import logging
 from contextlib import asynccontextmanager
 
@@ -13,18 +15,40 @@ from retail_churn.serving.schemas import PredictionRequest, PredictionResponse
 log = logging.getLogger("serving")
 
 
-def create_app(loader=load_champion):
+def create_app(loader=load_champion, retry_initial=1.0, retry_max=30.0):
+    async def attempt_load(app, attempt, retry_in):
+        try:
+            model = await asyncio.to_thread(loader)
+        except Exception as error:  # noqa: BLE001 - only the type is logged, never backend details
+            log.error("model_load_failed", extra={"context": {
+                "attempt": attempt, "error_type": type(error).__name__, "retry_in_seconds": retry_in}})
+            return False
+        app.state.predictor = model
+        log.info("model_loaded", extra={"context": {"attempt": attempt, **model.info}})
+        return True
+
+    async def load_until_ready(app):
+        attempt, delay = 1, retry_initial
+        while not await attempt_load(app, attempt, delay):
+            await asyncio.sleep(delay)
+            attempt += 1
+            delay = min(delay * 2, retry_max)
+
     @asynccontextmanager
     async def lifespan(app):
         configure_logging()
         app.state.predictor = None
+        log.info("service_started")
+        # Never load inline: a slow or unreachable Registry must not block liveness.
+        # Readiness stays 503 (no prediction traffic) until the model is loaded.
+        loading = asyncio.create_task(load_until_ready(app))
         try:
-            app.state.predictor = loader()
-            log.info("model_loaded", extra={"context": app.state.predictor.info})
-        except Exception:  # noqa: BLE001 - isolate Registry/model failures without disclosing details
-            log.error("model_load_failed")
-        yield
-        log.info("service_stopped")
+            yield
+        finally:
+            loading.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await loading
+            log.info("service_stopped")
 
     app = FastAPI(title="Prediction du churn a 90 jours", lifespan=lifespan)
 
@@ -39,10 +63,19 @@ def create_app(loader=load_champion):
             raise HTTPException(status_code=503, detail="Modele indisponible dans le Registry")
         return model
 
+    @app.get("/health/live")
+    def live():
+        # Liveness: the process answers. Never depends on the Registry (no restart loop on outage).
+        return {"status": "alive"}
+
+    @app.get("/health/ready")
+    def ready():
+        return {"status": "ready", "model_version": predictor().info["model_version"]}
+
     @app.get("/health")
     def health():
-        model = predictor()
-        return {"status": "ok", "model_version": model.info["model_version"]}
+        # Kept for compatibility: same contract as readiness.
+        return ready()
 
     @app.get("/model-info")
     def model_info():
@@ -54,8 +87,8 @@ def create_app(loader=load_champion):
         try:
             result = PredictionResponse(**model.predict(body.features.model_dump()),
                                         model_name=model.info["model_name"], model_version=model.info["model_version"])
-        except Exception:  # noqa: BLE001 - isolate Registry/model failures without disclosing details
-            log.error("prediction_failed")
+        except Exception as error:  # noqa: BLE001 - isolate model failures without disclosing details
+            log.error("prediction_failed", extra={"context": {"error_type": type(error).__name__}})
             raise HTTPException(status_code=503, detail="Prediction temporairement indisponible") from None
         log.info("prediction_completed", extra={"context": {"label": result.label, "model_version": result.model_version}})
         return result

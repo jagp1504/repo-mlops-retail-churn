@@ -238,10 +238,6 @@ stages:
       hash: md5
       md5: 34d6ebd2d8a23e1a689ef0f919b8f7ab
       size: 11255
-    - path: docker-compose.yml
-      hash: md5
-      md5: add838fe6f94570df59506e0fe815ce6
-      size: 2372
     - path: reports/model_comparison_metrics.json
       hash: md5
       md5: 34d6ebd2d8a23e1a689ef0f919b8f7ab

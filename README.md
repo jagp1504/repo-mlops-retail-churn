@@ -155,11 +155,19 @@ Les preuves sont dans `reports/serving_parity_metrics.json` et
 Cette preparation est aussi l'etape DVC `export_serving` : `dvc repro` va donc
 de l'archive brute jusqu'au modele servi `retail-churn-api@champion` en une commande.
 
-L'API ecoute sur localhost:8000 : `GET /health`, `GET /model-info` et
-`POST /predict`. Le corps exemple est `docs/examples/predict.json`.
+L'API ecoute sur localhost:8000 : `GET /health/live`, `GET /health/ready`
+(`GET /health` = disponibilite), `GET /model-info` et `POST /predict`.
+Le corps exemple est `docs/examples/predict.json`.
 Les 19 features sont obligatoires ; les valeurs negatives, non finies,
-types incorrects et fenetres non cumulatives sont refuses (422).
+types incorrects et fenetres non cumulatives sont refuses (422). Un client hors de la
+population active (aucun achat dans les 365 jours, ou dernier achat avant le premier)
+est aussi refuse (422), comme a l'entrainement.
 Un modele indisponible produit 503 ; les erreurs ne revelent pas de secrets.
+
+Le modele est charge en arriere-plan : `/health/live` repond des le demarrage, meme si
+le Registry est arrete, et `/health/ready` reste a 503 jusqu'au chargement. En cas de
+panne du Registry, l'API reessaie seule (1, 2, 4... jusqu'a 30 s) et devient disponible
+sans redemarrage ; chaque echec est journalise avec son type d'erreur uniquement.
 
 ```powershell
 Invoke-RestMethod -Uri http://localhost:8000/predict -Method Post -ContentType application/json -InFile docs/examples/predict.json

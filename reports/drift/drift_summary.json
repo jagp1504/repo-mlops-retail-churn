@@ -1,0 +1,152 @@
+{
+  "model": {
+    "source_model_name": "retail-churn",
+    "source_model_version": "1",
+    "forest_sha256": "9c1b3121437de2ea04a6c72a16d5890b312234d3b337ccf3a48dec2c7581140c"
+  },
+  "alert_rule": "share of drifted features > 0.3 (Evidently DataDriftPreset defaults per feature)",
+  "reference_performance_validation_half": {
+    "rows": 4321,
+    "positives": 2721,
+    "pr_auc": 0.8410054184927493,
+    "roc_auc": 0.7913239617787577,
+    "precision": 0.7763784887678693,
+    "recall": 0.8382947445791988,
+    "f1": 0.8061494963774518,
+    "mean_probability": 0.5504823049325147,
+    "predicted_churn_rate": 0.6799352001851423
+  },
+  "test_split_used": false,
+  "cases": [
+    {
+      "case": "reel_train_vers_validation",
+      "reference_rows": 34223,
+      "current_rows": 8643,
+      "drift_share": 0.5789473684210527,
+      "alert": true,
+      "drifted_features": [
+        "distinct_products",
+        "frequency_180d",
+        "frequency_30d",
+        "frequency_90d",
+        "frequency_lifetime",
+        "mean_days_between_purchases",
+        "monetary_90d",
+        "monetary_trend_90d",
+        "recency_days",
+        "std_days_between_purchases",
+        "tenure_days"
+      ],
+      "performance_current": {
+        "rows": 8643,
+        "positives": 5389,
+        "pr_auc": 0.8456243422241179,
+        "roc_auc": 0.7972837975055151,
+        "precision": 0.7766672410821989,
+        "recall": 0.8363332714789385,
+        "f1": 0.8053967119370979,
+        "mean_probability": 0.547429351579788,
+        "predicted_churn_rate": 0.6714103899109105
+      }
+    },
+    {
+      "case": "simulation_controle_sans_derive",
+      "reference_rows": 4321,
+      "current_rows": 4322,
+      "drift_share": 0.0,
+      "alert": false,
+      "drifted_features": [],
+      "performance_current": {
+        "rows": 4322,
+        "positives": 2668,
+        "pr_auc": 0.8502008891848001,
+        "roc_auc": 0.8029365003109086,
+        "precision": 0.7769633507853403,
+        "recall": 0.8343328335832084,
+        "f1": 0.8046267847460691,
+        "mean_probability": 0.5443771046022007,
+        "predicted_churn_rate": 0.6628875520592319
+      }
+    },
+    {
+      "case": "simulation_inflation_prix_x1_5",
+      "reference_rows": 4321,
+      "current_rows": 4322,
+      "drift_share": 0.2631578947368421,
+      "alert": false,
+      "drifted_features": [
+        "avg_basket_value",
+        "monetary_180d",
+        "monetary_30d",
+        "monetary_365d",
+        "monetary_90d"
+      ],
+      "performance_current": {
+        "rows": 4322,
+        "positives": 2668,
+        "pr_auc": 0.8489945002911281,
+        "roc_auc": 0.8014090370171626,
+        "precision": 0.7911602209944751,
+        "recall": 0.8050974512743628,
+        "f1": 0.7980679918261193,
+        "mean_probability": 0.528519966590348,
+        "predicted_churn_rate": 0.6281813975011569
+      }
+    },
+    {
+      "case": "simulation_mix_pays_50pct_uk_vers_hors_uk",
+      "reference_rows": 4321,
+      "current_rows": 4322,
+      "drift_share": 0.05263157894736842,
+      "alert": false,
+      "drifted_features": [
+        "is_uk"
+      ],
+      "performance_current": {
+        "rows": 4322,
+        "positives": 2668,
+        "pr_auc": 0.8501567127953525,
+        "roc_auc": 0.8028628521289536,
+        "precision": 0.7768105849582173,
+        "recall": 0.8362068965517241,
+        "f1": 0.8054151624548737,
+        "mean_probability": 0.5444661660402742,
+        "predicted_churn_rate": 0.6645071726052754
+      }
+    },
+    {
+      "case": "simulation_perte_clients_fideles_q75",
+      "reference_rows": 4321,
+      "current_rows": 3228,
+      "drift_share": 0.7368421052631579,
+      "alert": true,
+      "drifted_features": [
+        "distinct_products",
+        "frequency_180d",
+        "frequency_365d",
+        "frequency_90d",
+        "frequency_lifetime",
+        "mean_days_between_purchases",
+        "monetary_180d",
+        "monetary_30d",
+        "monetary_365d",
+        "monetary_90d",
+        "monetary_previous_90d",
+        "recency_days",
+        "std_days_between_purchases",
+        "tenure_days"
+      ],
+      "performance_current": {
+        "rows": 3228,
+        "positives": 2369,
+        "pr_auc": 0.8645386893595984,
+        "roc_auc": 0.7110162749248023,
+        "precision": 0.7808069792802618,
+        "recall": 0.9067116926973406,
+        "f1": 0.8390625,
+        "mean_probability": 0.6289657171778912,
+        "predicted_churn_rate": 0.8522304832713755
+      }
+    }
+  ]
+}

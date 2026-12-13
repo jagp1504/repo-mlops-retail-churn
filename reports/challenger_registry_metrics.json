@@ -1,0 +1,11 @@
+{
+  "model_name": "retail-churn-api",
+  "challenger_version": "2",
+  "candidate": "rf_0",
+  "forest_sha256": "a4cff433a46c990ebbb451422b645ab6fcfe932d3d5df681e4c213327f0f8400",
+  "split": "validation",
+  "rows": 512,
+  "max_probability_error": 2.220446049250313e-16,
+  "labels_identical": true,
+  "test_not_scored": true
+}

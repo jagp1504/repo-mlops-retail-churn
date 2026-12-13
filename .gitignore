@@ -38,3 +38,4 @@ reports/*pytest*.xml
 reports/coverage.*
 reports/.coverage*
 reports/ci/
+reports/drift/*.html

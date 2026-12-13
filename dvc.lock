@@ -297,9 +297,9 @@ stages:
     outs:
     - path: data/serving
       hash: md5
-      md5: 2b1c2b8c4fe3acbab4d3d1c6c8f05340.dir
-      size: 324538
-      nfiles: 63
+      md5: 56d6f915b4a096411ee284667d91f32f.dir
+      size: 455550
+      nfiles: 105
     - path: reports/serving_parity_metrics.json
       hash: md5
       md5: f9743bb0012eda36afaa1f8a098b7ce6

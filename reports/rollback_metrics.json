@@ -1,0 +1,20 @@
+[
+  {
+    "timestamp": "2026-12-13T18:56:36.582863+00:00",
+    "operation": "promotion",
+    "from_version": "1",
+    "to_version": "2",
+    "served_version": "2",
+    "served_source": "candidate-rf_0",
+    "seconds": 9.3
+  },
+  {
+    "timestamp": "2026-12-13T18:56:50.206719+00:00",
+    "operation": "rollback",
+    "from_version": "2",
+    "to_version": "1",
+    "served_version": "1",
+    "served_source": "1",
+    "seconds": 8.3
+  }
+]

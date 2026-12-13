@@ -457,6 +457,12 @@ Les jeux de test sont **exclusivement synthétiques** : ils n'accèdent jamais a
 | GitHub Actions, étape D (commit `859f1ca8`) | 95 réussis, 0 échec, 0 ignoré | 85,01 % (1 041 instructions) |
 | CI locale Docker, étape E0 | 137 réussis | 87,44 % |
 | CI locale Docker, étape E1 | 145 réussis | 87,74 % |
+| Version finale : GitHub Actions sur `main` (commit `4bd5781`), CI puis CD réussies | 171 collectés et exécutés | ≥ 70 % (seuil bloquant respecté) |
+| Version finale : CI locale Docker, même code | 171 réussis, 0 échec | 88,04 % |
+
+CI finale : https://github.com/jagp1504/repo-mlops-retail-churn/actions/runs/49151216208 ; CD finale (publication GHCR puis déploiement de test vérifié) : https://github.com/jagp1504/repo-mlops-retail-churn/actions/runs/49152213627.
+
+![CD finale réussie](../../reports/screenshots/github_cd_final.png)
 
 ### 9.3 Pipeline CI (GitHub Actions)
 
@@ -677,7 +683,8 @@ Le projet livre une chaîne complète, de l'archive brute UCI jusqu'à une API c
 - un pipeline Spark/Delta reproductible par `dvc repro`, avec des règles de qualité réconciliées et une séparation temporelle sans fuite ;
 - une démarche expérimentale disciplinée : sélection sur la validation par PR-AUC, test unique protégé par un reçu, référence fixe battue (PR-AUC 0,737818 contre 0,680002) ;
 - un suivi MLflow complet (PostgreSQL + MinIO), un Registry avec alias et des audits d'intégrité ;
-- une CI/CD GitHub Actions (95 tests, 85,01 % de couverture) avec déploiement de test vérifié par digest ;
+- une CI/CD GitHub Actions (171 tests, 88,04 % de couverture en CI locale identique) avec déploiement de test vérifié par digest ;
+- une surveillance Prometheus/Grafana validée en charge réelle, une détection de dérive Evidently et une procédure de rollback démontrée ;
 - une API robuste aux pannes du Registry, avec des journaux JSON corrélés qui ne divulguent aucune valeur sensible.
 
 ### 13.2 Limites

@@ -79,7 +79,7 @@ Prerequis : Git, Python >= 3.12, Docker Desktop (8 Go / 4 CPU), environ 15 Go li
    .venv\Scripts\python.exe tools/rollback.py --rollback  # revenir au champion precedent
    ```
 
-7. **Tests et CI/CD** : la CI GitHub (Ruff, 130+ tests, couverture >= 70 %, Registry et API
+7. **Tests et CI/CD** : la CI GitHub (Ruff, 171 tests, couverture >= 70 % - 88 % mesuree, Registry et API
    isoles, smoke HTTP) s'execute a chaque push ; la CD publie l'image sur GHCR apres une CI
    reussie sur `main` et la deploie dans un environnement de test temporaire.
 

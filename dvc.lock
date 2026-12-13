@@ -13,8 +13,8 @@ stages:
       size: 2833
     - path: tools/run_stage.py
       hash: md5
-      md5: 9d6739dcfbb71769b56ecb6ea1414df9
-      size: 3307
+      md5: 81740a29a370dc37374f4256246753a2
+      size: 3981
     params:
       configs/pipeline.yaml:
         data.sha256:
@@ -47,8 +47,8 @@ stages:
       size: 3552
     - path: tools/run_stage.py
       hash: md5
-      md5: 9d6739dcfbb71769b56ecb6ea1414df9
-      size: 3307
+      md5: 81740a29a370dc37374f4256246753a2
+      size: 3981
     outs:
     - path: data/processed/transactions.parquet
       hash: md5
@@ -81,8 +81,8 @@ stages:
       size: 807
     - path: tools/run_stage.py
       hash: md5
-      md5: 9d6739dcfbb71769b56ecb6ea1414df9
-      size: 3307
+      md5: 81740a29a370dc37374f4256246753a2
+      size: 3981
     params:
       configs/pipeline.yaml:
         engineering:
@@ -165,6 +165,10 @@ stages:
       hash: md5
       md5: fc5fe53027781a0fd034d60af5a1e69e
       size: 1810
+    - path: src/retail_churn/training/identity.py
+      hash: md5
+      md5: 2ec2a4cc3809e1b808bb7e13b013f4ae
+      size: 7455
     - path: src/retail_churn/training/models.py
       hash: md5
       md5: 26b19c688de4872151fb93d71b00247a
@@ -179,8 +183,8 @@ stages:
       size: 10538
     - path: tools/run_stage.py
       hash: md5
-      md5: 9d6739dcfbb71769b56ecb6ea1414df9
-      size: 3307
+      md5: 81740a29a370dc37374f4256246753a2
+      size: 3981
     params:
       configs/pipeline.yaml:
         training:
@@ -207,9 +211,9 @@ stages:
     outs:
     - path: data/models
       hash: md5
-      md5: e06ef20c2ba64eb5922221efc44ccdee.dir
-      size: 378273
-      nfiles: 168
+      md5: 38c15f255abf9bd88cea574916e45256.dir
+      size: 380337
+      nfiles: 169
     - path: reports/error_segments_metrics.json
       hash: md5
       md5: 2157d6162c33f37fb4578417ae305a84
@@ -236,8 +240,8 @@ stages:
       size: 11255
     - path: docker-compose.yml
       hash: md5
-      md5: a53cc5347ba4a0bcb7f10f0a0f7b4f05
-      size: 1970
+      md5: add838fe6f94570df59506e0fe815ce6
+      size: 2372
     - path: reports/model_comparison_metrics.json
       hash: md5
       md5: 34d6ebd2d8a23e1a689ef0f919b8f7ab
@@ -256,8 +260,8 @@ stages:
       size: 6674
     - path: tools/run_stage.py
       hash: md5
-      md5: 9d6739dcfbb71769b56ecb6ea1414df9
-      size: 3307
+      md5: 81740a29a370dc37374f4256246753a2
+      size: 3981
     - path: tools/start_tracking.py
       hash: md5
       md5: 978f5d294709b140998187ee2b61502a
@@ -267,3 +271,44 @@ stages:
       hash: md5
       md5: 0d5164d84908cc0d8ff7b1fbefe72001
       size: 666
+  export_serving:
+    cmd: python tools/prepare_serving.py
+    deps:
+    - path: data/models/training_receipt.json
+      hash: md5
+      md5: 34d6ebd2d8a23e1a689ef0f919b8f7ab
+      size: 11255
+    - path: reports/mlflow_registry.json
+      hash: md5
+      md5: 0d5164d84908cc0d8ff7b1fbefe72001
+      size: 666
+    - path: src/retail_churn/serving/export.py
+      hash: md5
+      md5: 2875d984b4eb29fcb6bcbcb12db8add0
+      size: 7129
+    - path: src/retail_churn/serving/forest.py
+      hash: md5
+      md5: 030896c485865d8aa51a27373fb4ada1
+      size: 1549
+    - path: tools/check_export_parity.py
+      hash: md5
+      md5: f454144a16e746a0badf67e24a301403
+      size: 1790
+    - path: tools/prepare_serving.py
+      hash: md5
+      md5: e96cd9bae7532a680fd9e743207580aa
+      size: 1492
+    outs:
+    - path: data/serving
+      hash: md5
+      md5: 2b1c2b8c4fe3acbab4d3d1c6c8f05340.dir
+      size: 324538
+      nfiles: 63
+    - path: reports/serving_parity_metrics.json
+      hash: md5
+      md5: f9743bb0012eda36afaa1f8a098b7ce6
+      size: 235
+    - path: reports/serving_registry_metrics.json
+      hash: md5
+      md5: abaecdd223616f62b09e86e3212adf0f
+      size: 298

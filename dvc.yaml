@@ -53,6 +53,7 @@ stages:
       - src/retail_churn/training/models.py
       - src/retail_churn/training/selection.py
       - src/retail_churn/evaluation/metrics.py
+      - src/retail_churn/training/identity.py
       - requirements-training.txt
       - data/features/customer_snapshots
     params:
@@ -64,10 +65,13 @@ stages:
       - reports/model_artifacts:
           persist: true
     metrics:
+      # persist: a reused frozen experiment does not rewrite these files, so DVC must not delete them.
       - reports/model_comparison_metrics.json:
           cache: false
+          persist: true
       - reports/error_segments_metrics.json:
           cache: false
+          persist: true
   publish:
     cmd: python tools/run_stage.py publish
     deps:
@@ -83,3 +87,23 @@ stages:
     outs:
       - reports/mlflow_registry.json:
           cache: false
+  export_serving:
+    # Champion -> Spark-free pyfunc -> parity on validation only -> idempotent API Registry version.
+    cmd: python tools/prepare_serving.py
+    deps:
+      - tools/prepare_serving.py
+      - tools/check_export_parity.py
+      - src/retail_churn/serving/export.py
+      - src/retail_churn/serving/forest.py
+      - data/models/training_receipt.json
+      - reports/mlflow_registry.json
+    outs:
+      - data/serving:
+          persist: true
+    metrics:
+      - reports/serving_parity_metrics.json:
+          cache: false
+          persist: true
+      - reports/serving_registry_metrics.json:
+          cache: false
+          persist: true

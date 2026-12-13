@@ -1,4 +1,5 @@
 """Portable DVC stage runner; never overlap Spark training and the tracking stack."""
+import json
 import os
 import shutil
 import subprocess
@@ -8,6 +9,14 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tools"))
+
+from stack_control import stop_spark_conflicts
+
+from retail_churn.config import load_config
+from retail_churn.training import identity
+
 VENV_PYTHON = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 PYTHON = str(VENV_PYTHON) if VENV_PYTHON.exists() else sys.executable
 DOCKER = shutil.which("docker.exe") or shutil.which("docker")
@@ -47,10 +56,16 @@ def main():
         run([PYTHON, "-m", "retail_churn.poc", "--stage", stage],
             env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
     elif stage == "prepare":
-        run([DOCKER, "compose", "--profile", "serving", "stop"])
+        stop_spark_conflicts(run, DOCKER)
         container("retail_churn.data_engineering")
     elif stage == "train":
-        run([DOCKER, "compose", "--profile", "serving", "stop"])
+        config = load_config(ROOT / "configs/pipeline.yaml")
+        # Raises before any container if a training input changed; True = frozen experiment reused.
+        if identity.reuse_existing(ROOT, config):
+            print(json.dumps({"event": "training_reused", "reason": "identity unchanged",
+                              "fit": False, "test_scored": False}))
+            return
+        stop_spark_conflicts(run, DOCKER)
         git = shutil.which("git.exe") or shutil.which("git")
         if not git:
             raise RuntimeError("Git executable unavailable")
@@ -58,6 +73,7 @@ def main():
         dirty = bool(subprocess.check_output([git, "status", "--porcelain"], cwd=ROOT, text=True).strip())
         container("retail_churn.training.train", training=True,
                   extra_env={"TRAINING_GIT_COMMIT": commit, "TRAINING_GIT_DIRTY": str(dirty).lower(), "MLFLOW_TRACKING_URI": "file:///app/data/offline-mlruns"})
+        identity.record_completed_training(ROOT, config)
     elif stage == "publish":
         # The preceding train subprocess has exited, including its Spark JVM.
         run([DOCKER, "compose", "up", "-d"])

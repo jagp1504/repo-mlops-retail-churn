@@ -141,7 +141,7 @@ tiers n'est utilise. Le build est fait avant les entrainements pour contenir la 
 
 ## Reproduction DVC
 
-dvc.yaml decrit download -> convert -> prepare -> train -> publish. dvc.lock contient
+dvc.yaml decrit download -> convert -> prepare -> train -> publish -> export_serving. dvc.lock contient
 les empreintes des donnees ; le cache et le stockage local restent hors Git.
 Le runner selectionne le Python du venv pour les etapes natives et Docker pour Spark.
 Une reproduction sans changement reutilise les resultats et ne reevalue pas le test.
@@ -153,6 +153,41 @@ Le serveur MLflow utilise SQLAlchemy 2.0.44 (requirements-tracking.txt) : un tes
 de regression reproduit l'import manquant avec 2.1 avant ce verrouillage.
 Cette contrainte concerne le backend SQL ; elle ne change pas les modeles ajustes
 ni leurs predictions figees. Le recu de test est conserve pendant la publication.
+
+## Identite de l'experience figee (etape E0)
+
+L'empreinte d'origine de `train.py` inclut le commit Git et tout le dossier `src/`.
+Apres l'ajout de l'API, chaque commit rendait `dvc repro` impossible : l'etape `train`
+refusait (a raison) une experience qu'elle croyait differente. L'empreinte d'origine
+reste inchangee dans les recus ; elle identifie toujours la selection evaluee sur le test.
+
+Une identite separee, `data/models/receipt_identity.json`, garde seulement ce qui peut
+changer les modeles ajustes ou la mesure du test : une liste explicite de fichiers
+d'entrainement (`training/identity.py`), le hash DVC et le hash des snapshots,
+l'archive source et la configuration `training`. Les fichiers de publication, la
+reference de test, l'API et le monitoring en sont exclus. Un nouveau fichier non classe
+dans `training/`, `features/` ou `evaluation/` fait echouer le controle.
+
+La migration (`tools/migrate_training_identity.py`) n'ecrit cette identite qu'apres une
+chaine de preuves. L'arbre source de l'entrainement a ete retrouve dans l'image Docker
+d'entrainement construite le meme soir ; son hash est exactement `source_code_sha256`
+du recu. L'empreinte du recu est recalculee a partir de sa provenance et de la
+configuration actuelle, et le recu de test est complet pour cette empreinte. Les
+fichiers d'entrainement sont identiques entre cet arbre et le code actuel ; les hash DVC,
+des snapshots et de l'archive correspondent. Les trois seuls fichiers differents
+(reference de test, aide au televersement, publication MLflow) s'executent apres le recu.
+Aucun recu n'est modifie.
+
+Le runner verifie cette identite avant de lancer Spark. Les metriques de `train` sont
+`persist` pour que DVC ne les supprime pas avant une reutilisation. La liste des
+services a arreter avant Spark est dans `tools/stack_control.py`, hors des dependances
+DVC : elle gere seulement la memoire et ne change ni les donnees ni les modeles.
+Les changements du runner ont ete enregistres par `dvc commit`, sans execution, apres
+controle des sorties : seul `receipt_identity.json` est ajoute a `data/models`.
+
+Limite : sur une machine propre, les snapshots Delta regeneres n'ont pas les memes
+octets (journal Delta horodate). Cette reconstruction est alors une nouvelle experience
+et doit etre traitee explicitement, sans effacer les recus de test.
 
 ## Publication des artefacts sur une petite machine
 

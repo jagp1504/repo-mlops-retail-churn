@@ -18,8 +18,7 @@ def load_tool(name):
         sys.path.remove(str(tools))
 
 
-@pytest.mark.parametrize("stage", ["prepare", "train"])
-def test_stage_stops_serving_before_spark(stage, monkeypatch):
+def stage_tool(monkeypatch, stage, reuse=False):
     tool = load_tool("run_stage")
     calls = []
     monkeypatch.setattr(tool, "DOCKER", "docker")
@@ -27,10 +26,44 @@ def test_stage_stops_serving_before_spark(stage, monkeypatch):
     monkeypatch.setattr(tool, "container", lambda *args, **kwargs: calls.append(["spark"]))
     monkeypatch.setattr(tool.subprocess, "check_output", lambda *a, **k: "synthetic")
     monkeypatch.setattr(tool.shutil, "which", lambda _: "git")
+    monkeypatch.setattr(tool, "load_config", lambda *a: {"training": {}})
+    if isinstance(reuse, Exception):
+        def refuse(*args):
+            raise reuse
+        monkeypatch.setattr(tool.identity, "reuse_existing", refuse)
+    else:
+        monkeypatch.setattr(tool.identity, "reuse_existing", lambda *args: reuse)
+    monkeypatch.setattr(tool.identity, "record_completed_training", lambda *args: calls.append(["identity"]))
     monkeypatch.setattr(sys, "argv", ["run_stage", stage])
+    return tool, calls
+
+
+@pytest.mark.parametrize("stage", ["prepare", "train"])
+def test_stage_stops_serving_before_spark(stage, monkeypatch):
+    tool, calls = stage_tool(monkeypatch, stage)
     tool.main()
     assert calls[0] == ["docker", "compose", "--profile", "serving", "stop"]
     assert calls[1] == ["spark"]
+
+
+def test_fresh_training_records_its_identity_after_the_receipt(monkeypatch):
+    tool, calls = stage_tool(monkeypatch, "train")
+    tool.main()
+    assert calls[-2:] == [["spark"], ["identity"]]
+
+
+def test_frozen_experiment_is_reused_without_docker_or_spark(monkeypatch, capsys):
+    tool, calls = stage_tool(monkeypatch, "train", reuse=True)
+    tool.main()
+    assert calls == []
+    assert "training_reused" in capsys.readouterr().out
+
+
+def test_changed_training_inputs_fail_before_any_container(monkeypatch):
+    tool, calls = stage_tool(monkeypatch, "train", reuse=RuntimeError("Existing training experiment differs: snapshot_sha256"))
+    with pytest.raises(RuntimeError, match="snapshot_sha256"):
+        tool.main()
+    assert calls == []
 
 
 def test_serving_preparation_orders_tracking_and_spark(monkeypatch):

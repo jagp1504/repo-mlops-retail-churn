@@ -98,6 +98,14 @@ les etapes depuis le ZIP UCI public. Avec les memes entrees, le cache et le recu
 test preservent les metriques sans nouvelle consultation du holdout. Un nouveau
 protocole d'experience doit etre explicite, pas obtenu en effacant le recu de test.
 
+L'etape `train` compare l'identite de l'experience figee
+(`data/models/receipt_identity.json`) avant tout conteneur Spark : code d'entrainement,
+snapshots, archive source et configuration `training`. Si rien n'a change, elle
+reutilise l'experience sans ajustement ni scoring du test ; un changement de l'API ou
+du monitoring ne relance donc plus l'entrainement. Si une entree d'entrainement change,
+l'etape echoue en nommant l'element modifie. Apres la premiere reproduction,
+`dvc status` doit afficher « Data and pipelines are up to date. ».
+
 Rapports : reports/model_comparison.md, reports/error_analysis.md et
 reports/model_comparison_metrics.json. Les figures PR, matrices de confusion et
 importances sont dans reports/model_artifacts/ ; les modeles restent dans data/models/
@@ -144,6 +152,8 @@ La promotion exige une erreur maximale <= 1e-12 et des classes identiques.
 L'export peut etre reutilise ; le Registry d'entrainement et son alias sont preserves.
 Les preuves sont dans `reports/serving_parity_metrics.json` et
 `reports/serving_registry_metrics.json`.
+Cette preparation est aussi l'etape DVC `export_serving` : `dvc repro` va donc
+de l'archive brute jusqu'au modele servi `retail-churn-api@champion` en une commande.
 
 L'API ecoute sur localhost:8000 : `GET /health`, `GET /model-info` et
 `POST /predict`. Le corps exemple est `docs/examples/predict.json`.

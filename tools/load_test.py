@@ -121,7 +121,7 @@ def main():
     phases = [(name, max(5, int(seconds * args.scale)), rate) for name, seconds, rate in PHASES]
     results = run(args.base, requests_from(args.data), phases, args.invalid_share)
     summary = summarise(results, phases)
-    Path(args.output).write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    Path(args.output).write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({key: summary[key] for key in ("total_requests", "server_errors_5xx",
                                                      "invalid_sent", "invalid_rejected_422")}))
 

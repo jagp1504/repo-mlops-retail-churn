@@ -1,0 +1,13 @@
+{
+  "reference": {
+    "split": "train",
+    "rows": 34223,
+    "churn_rate": 0.5210530929491862
+  },
+  "current": {
+    "split": "validation",
+    "rows": 8643,
+    "churn_rate": 0.6235103552007405
+  },
+  "test_rows_exported": 0
+}

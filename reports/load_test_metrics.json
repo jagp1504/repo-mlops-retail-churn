@@ -1,0 +1,63 @@
+{
+  "source": "validation split (current.parquet), never test",
+  "phases": [
+    {
+      "phase": "echauffement",
+      "duration_s": 60,
+      "target_rps": 2,
+      "requests": 120,
+      "throughput_rps": 2.0,
+      "status_counts": {
+        "200": 115,
+        "422": 5
+      },
+      "invalid_sent": 5,
+      "latency_ms_200": {
+        "p50": 27.42,
+        "p95": 72.29,
+        "p99": 194.63,
+        "mean": 38.71
+      }
+    },
+    {
+      "phase": "charge_stable",
+      "duration_s": 240,
+      "target_rps": 15,
+      "requests": 3600,
+      "throughput_rps": 15.0,
+      "status_counts": {
+        "200": 3421,
+        "422": 179
+      },
+      "invalid_sent": 179,
+      "latency_ms_200": {
+        "p50": 152.88,
+        "p95": 277.96,
+        "p99": 378.35,
+        "mean": 165.8
+      }
+    },
+    {
+      "phase": "pic",
+      "duration_s": 60,
+      "target_rps": 40,
+      "requests": 2400,
+      "throughput_rps": 40.0,
+      "status_counts": {
+        "200": 2278,
+        "422": 122
+      },
+      "invalid_sent": 122,
+      "latency_ms_200": {
+        "p50": 360.42,
+        "p95": 486.52,
+        "p99": 720.84,
+        "mean": 348.25
+      }
+    }
+  ],
+  "total_requests": 6120,
+  "server_errors_5xx": 0,
+  "invalid_rejected_422": 306,
+  "invalid_sent": 306
+}

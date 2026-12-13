@@ -6,8 +6,9 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
+from retail_churn.serving.metrics import ApiMetrics
 from retail_churn.serving.observability import RequestContextMiddleware, configure_serving_logging
 from retail_churn.serving.registry import load_champion
 from retail_churn.serving.schemas import PredictionRequest, PredictionResponse
@@ -16,14 +17,18 @@ log = logging.getLogger("serving")
 
 
 def create_app(loader=load_champion, retry_initial=1.0, retry_max=30.0):
+    metrics = ApiMetrics()
+
     async def attempt_load(app, attempt, retry_in):
         try:
             model = await asyncio.to_thread(loader)
         except Exception as error:  # noqa: BLE001 - only the type is logged, never backend details
+            metrics.load_failures.labels(type(error).__name__).inc()
             log.error("model_load_failed", extra={"context": {
                 "attempt": attempt, "error_type": type(error).__name__, "retry_in_seconds": retry_in}})
             return False
         app.state.predictor = model
+        metrics.loaded(model.info)
         log.info("model_loaded", extra={"context": {"attempt": attempt, **model.info}})
         return True
 
@@ -57,11 +62,13 @@ def create_app(loader=load_champion, retry_initial=1.0, retry_max=30.0):
         model = app.state.predictor
         return model.info["model_version"] if model is not None else None
 
-    app.add_middleware(RequestContextMiddleware, model_version=loaded_version)
+    app.add_middleware(RequestContextMiddleware, model_version=loaded_version, metrics=metrics)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request, exc):
         errors = exc.errors()
+        for error in errors:
+            metrics.validation_errors.labels(error["type"]).inc()
         # Field paths and error types only: values (and messages that may echo them) are never logged.
         log.info("validation_rejected", extra={"context": {"errors": [
             {"field": ".".join(str(part) for part in error["loc"][1:]) or "body", "type": error["type"]}
@@ -93,15 +100,22 @@ def create_app(loader=load_champion, retry_initial=1.0, retry_max=30.0):
     def model_info():
         return predictor().info
 
+    @app.get("/metrics", include_in_schema=False)
+    def prometheus_metrics():
+        content, media_type = metrics.render()
+        return Response(content=content, media_type=media_type)
+
     @app.post("/predict", response_model=PredictionResponse)
     def predict(body: PredictionRequest):
         model = predictor()
+        features = body.features.model_dump()
         try:
-            result = PredictionResponse(**model.predict(body.features.model_dump()),
+            result = PredictionResponse(**model.predict(features),
                                         model_name=model.info["model_name"], model_version=model.info["model_version"])
         except Exception as error:  # noqa: BLE001 - isolate model failures without disclosing details
             log.error("prediction_failed", extra={"context": {"error_type": type(error).__name__}})
             raise HTTPException(status_code=503, detail="Prediction temporairement indisponible") from None
+        metrics.prediction(features, result)
         log.info("prediction_completed", extra={"context": {"label": result.label, "model_version": result.model_version}})
         return result
 

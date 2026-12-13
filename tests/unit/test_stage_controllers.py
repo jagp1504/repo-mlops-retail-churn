@@ -42,7 +42,7 @@ def stage_tool(monkeypatch, stage, reuse=False):
 def test_stage_stops_serving_before_spark(stage, monkeypatch):
     tool, calls = stage_tool(monkeypatch, stage)
     tool.main()
-    assert calls[0] == ["docker", "compose", "--profile", "serving", "stop"]
+    assert calls[0] == ["docker", "compose", "--profile", "serving", "--profile", "monitoring", "stop"]
     assert calls[1] == ["spark"]
 
 

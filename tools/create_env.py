@@ -15,18 +15,27 @@ def available_port(start):
     raise RuntimeError("No free local port found")
 
 
-def main():
-    target = Path(__file__).resolve().parent.parent / ".env"
+def fields():
+    return {"POSTGRES_PASSWORD": lambda: secrets.token_hex(24), "POSTGRES_PORT": lambda: available_port(55432),
+            "MINIO_ROOT_USER": lambda: "mlflow-admin", "MINIO_ROOT_PASSWORD": lambda: secrets.token_hex(24),
+            "MINIO_PORT": lambda: available_port(9000), "MINIO_CONSOLE_PORT": lambda: available_port(9100),
+            "MLFLOW_PORT": lambda: available_port(5000), "GRAFANA_ADMIN_PASSWORD": lambda: secrets.token_hex(16),
+            "GRAFANA_PORT": lambda: available_port(3000), "PROMETHEUS_PORT": lambda: available_port(9090)}
+
+
+def main(target=None):
+    """Create .env, or append only the keys it lacks; existing secrets are never changed or printed."""
+    target = Path(target or Path(__file__).resolve().parent.parent / ".env")
+    existing = set()
     if target.exists():
+        existing = {line.split("=", 1)[0] for line in target.read_text(encoding="utf-8").splitlines() if "=" in line}
+    missing = {key: make() for key, make in fields().items() if key not in existing}
+    if not missing:
         print("Existing .env preserved.")
         return
-    fields = {"POSTGRES_PASSWORD": secrets.token_hex(24), "POSTGRES_PORT": available_port(55432),
-              "MINIO_ROOT_USER": "mlflow-admin", "MINIO_ROOT_PASSWORD": secrets.token_hex(24),
-              "MINIO_PORT": available_port(9000), "MINIO_CONSOLE_PORT": available_port(9100),
-              "MLFLOW_PORT": available_port(5000)}
-    with target.open("x", encoding="utf-8", newline="\n") as stream:
-        stream.write("".join(f"{key}={value}\n" for key, value in fields.items()))
-    print("Created ignored .env with random secrets and available localhost ports.")
+    with target.open("a", encoding="utf-8", newline="\n") as stream:
+        stream.write("".join(f"{key}={value}\n" for key, value in missing.items()))
+    print(f"Added to ignored .env (values not shown): {', '.join(missing)}")
 
 
 if __name__ == "__main__":

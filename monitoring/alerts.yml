@@ -1,0 +1,30 @@
+groups:
+  - name: retail-churn-api
+    rules:
+      - alert: ApiIndisponible
+        expr: up{job="retail-churn-api"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "L'API de prediction ne repond plus a Prometheus"
+      - alert: ModeleNonCharge
+        expr: model_loaded == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Le modele champion n'est pas charge (Registry indisponible ?)"
+      - alert: TauxErreursServeurEleve
+        expr: >-
+          sum(rate(http_requests_total{status=~"5.."}[5m]))
+          / clamp_min(sum(rate(http_requests_total[5m])), 1e-9) > 0.05
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Plus de 5 % de reponses 5xx sur 5 minutes"
+      - alert: LatencePredictionElevee
+        expr: >-
+          histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route="/predict"}[5m]))) > 0.5
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Latence p95 de /predict superieure a 500 ms"

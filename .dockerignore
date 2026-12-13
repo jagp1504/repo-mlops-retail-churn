@@ -23,4 +23,6 @@
 !tools/**
 !pyproject.toml
 !docs/examples/predict.json
+!monitoring/
+!monitoring/**
 **/__pycache__

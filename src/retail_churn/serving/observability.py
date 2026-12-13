@@ -64,9 +64,10 @@ def incoming_request_id(scope):
 class RequestContextMiddleware:
     """Pure ASGI middleware: request ID in context, response header and one access event."""
 
-    def __init__(self, app, model_version):
+    def __init__(self, app, model_version, metrics=None):
         self.app = app
         self.model_version = model_version
+        self.metrics = metrics
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -83,15 +84,20 @@ class RequestContextMiddleware:
                 MutableHeaders(scope=message).append(REQUEST_ID_HEADER, request_id)
             await send(message)
 
+        if self.metrics:
+            self.metrics.in_progress.inc()
         try:
             await self.app(scope, receive, send_with_id)
         finally:
+            seconds = time.perf_counter() - started
             route = scope.get("route")
             # Route template only: raw paths could carry identifiers.
             template = getattr(route, "path", None) or "unmatched"
+            if self.metrics:
+                self.metrics.in_progress.dec()
+                self.metrics.request(scope["method"], template, status, seconds)
             level = logging.DEBUG if template in QUIET_ROUTES else logging.INFO
             access_log.log(level, "http_request", extra={"context": {
                 "method": scope["method"], "route": template, "status": status,
-                "duration_ms": round((time.perf_counter() - started) * 1000, 3),
-                "model_version": self.model_version()}})
+                "duration_ms": round(seconds * 1000, 3), "model_version": self.model_version()}})
             request_id_var.reset(token)

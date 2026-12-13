@@ -42,7 +42,7 @@ def main():
         (reports / name).unlink(missing_ok=True)
     env_file = ROOT / ".env.ci"
     if not env_file.exists():
-        env_file.write_text(f"POSTGRES_PASSWORD={secrets.token_hex(24)}\nMINIO_ROOT_USER=ci-artifacts\nMINIO_ROOT_PASSWORD={secrets.token_hex(24)}\n")
+        env_file.write_text(f"POSTGRES_PASSWORD={secrets.token_hex(24)}\nMINIO_ROOT_USER=ci-artifacts\nMINIO_ROOT_PASSWORD={secrets.token_hex(24)}\nGRAFANA_ADMIN_PASSWORD={secrets.token_hex(16)}\n")
     if not args.skip_build:
         # Only support images are built. The API must come from the registry.
         for file, tag in [("Dockerfile.spark", "spark-poc"), ("Dockerfile.training", "training"),

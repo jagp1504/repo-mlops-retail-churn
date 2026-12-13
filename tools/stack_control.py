@@ -3,7 +3,7 @@
 Kept outside tools/run_stage.py on purpose: run_stage.py is a DVC dependency of every stage,
 while this list (memory budget on a 16 GB machine) never influences data or models.
 """
-SPARK_CONFLICT_PROFILES = ("serving",)
+SPARK_CONFLICT_PROFILES = ("serving", "monitoring")
 
 
 def stop_spark_conflicts(run, docker, *compose_args):

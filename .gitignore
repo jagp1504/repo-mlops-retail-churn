@@ -15,8 +15,6 @@ dist/
 .vscode/
 
 # Notes privees et documents du cours : ne pas publier
-CODEX-HANDOFF.md
-NEXT-PROMPT.md
 enonce/
 dossier/dossier.html
 dossier/dossier_combine.html

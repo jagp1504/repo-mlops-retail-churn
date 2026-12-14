@@ -6,7 +6,7 @@
 |---|---|
 | Cours | Mise en production et déploiement de solutions IA (MLOps) – Projet intégrateur |
 | Modalité | Travail individuel |
-| Auteur | Jagpreet Singh |
+| Auteur | Jagpreet Singh (matricule 2581659) |
 | Date | Décembre 2026 |
 | Dépôt | https://github.com/jagp1504/repo-mlops-retail-churn |
 
